@@ -2,7 +2,23 @@ import Image from "next/image";
 import Link from "next/link";
 import NavLink from "./NavLink";
 
-export default function Header() {
+import LoginButton from "./LoginButton";
+import { signOut } from "@/app/auth/actions";
+import { createClient } from "@/lib/supabase/server";
+
+export default async function Header() {
+  const supabase = await createClient();
+  const { data } = await supabase.auth.getClaims();
+  const userId = data?.claims.sub;
+
+  const { data: profile } = userId
+    ? await supabase
+        .from("profiles")
+        .select("username, display_name, is_admin")
+        .eq("id", userId)
+        .maybeSingle()
+    : { data: null };
+
   return (
     <header className="sticky w-full top-0 z-30 border-b border-zinc-200 bg-white/50 backdrop-blur dark:border-zinc-700 dark:bg-black/50">
       <div className="mx-auto flex max-w-5xl px-5 flex-wrap items-center justify-between gap-x-4 gap-y-2 py-3">
@@ -25,11 +41,21 @@ export default function Header() {
         <nav className="flex items-center gap-x-4 text-sm font-semibold leading-6 text-zinc-900 dark:text-zinc-100">
           <NavLink href="/games">Games</NavLink>
           <NavLink href="/team">Team</NavLink>
-          <NavLink href="/admin">Admin</NavLink>
-          <NavLink href="/profile">
-            ZenCrhxs
-          </NavLink>
-          <button className="text-zinc-500">Sign out</button>
+          {profile?.is_admin && <NavLink href="/admin">Admin</NavLink>}
+          {userId ? (
+            <>
+              <NavLink href="/profile">
+                {profile?.display_name ?? profile?.username ?? "Profile"}
+              </NavLink>
+              <form action={signOut}>
+                <button className="cursor-pointer text-zinc-500" type="submit">
+                  Sign out
+                </button>
+              </form>
+            </>
+          ) : (
+            <LoginButton />
+          )}
           <button
             aria-label="Cambiar a español"
             title="Cambiar a español"
