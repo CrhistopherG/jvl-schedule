@@ -8,7 +8,7 @@ export default function DisplayNameForm({ currentName }: { currentName: string }
 
   return (
     <form action={formAction} className="mt-6 flex max-w-sm flex-col gap-y-3">
-      <label htmlFor="display_name">Write down below your Just Volleyball in-gamename</label>
+      <label htmlFor="display_name">Your Just Volleyball in-game name</label>
       <input
         id="display_name"
         name="display_name"
