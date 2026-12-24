@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import CreateTeamForm from "@/components/CreateTeamForm";
 import { createClient } from "@/lib/supabase/server";
+import Link from "next/link";
 
 export default async function AdminPage() {
   const supabase = await createClient();
@@ -20,8 +21,13 @@ export default async function AdminPage() {
       <CreateTeamForm />
       <ul className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {teams?.map((team) => (
-          <li key={team.id} className="card font-medium">
-            {team.name}
+          <li key={team.id}>
+            <Link
+              href={`/admin/teams/${team.id}`}
+              className="card block font-medium transition hover:border-zinc-400 dark:hover:border-zinc-600"
+            >
+              {team.name}
+            </Link>
           </li>
         ))}
       </ul>

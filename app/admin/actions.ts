@@ -19,3 +19,18 @@ export async function createTeam(_prev: string, formData: FormData) {
   revalidatePath("/admin");
   return "Team created.";
 }
+
+export async function setCaptain(_prev: string, formData: FormData) {
+  const teamId = String(formData.get("team_id") ?? "");
+  const captainId = String(formData.get("captain_id") ?? "") || null;
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("set_captain", {
+    target_team: teamId,
+    new_captain: captainId,
+  });
+  if (error) return "Could not change the captain. Try again.";
+
+  revalidatePath("/", "layout");
+  return "Captain updated.";
+}
