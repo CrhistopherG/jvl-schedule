@@ -1,8 +1,13 @@
 import Link from "next/link";
-import { notFound, redirect } from "next/navigation";
+import ActionForm from "@/components/ActionForm";
 import CaptainForm from "@/components/CaptainForm";
-import CopyLink from "@/components/CopyLink";
+import InviteLink from "@/components/InviteLink";
+import PlayerList from "@/components/PlayerList";
+import LogoUploader from "@/components/LogoUploader";
+import { deleteTeam, renameTeam } from "@/app/admin/actions";
+import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { getPlayers } from "@/lib/teams";
 
 export default async function AdminTeamPage({
   params,
@@ -12,30 +17,14 @@ export default async function AdminTeamPage({
   const { data: isAdmin } = await supabase.rpc("is_admin");
   if (!isAdmin) redirect("/");
 
-  const [{ data: team }, { data: members }, { data: code }] =
-    await Promise.all([
-      supabase.from("teams").select("name").eq("id", id).maybeSingle(),
-      supabase
-        .from("team_members")
-        .select("profile_id, role")
-        .eq("team_id", id),
-      supabase.rpc("team_invite_code", { target_team: id }),
-    ]);
+  const [{ data: team }, { data: code }, players] = await Promise.all([
+    supabase.from("teams").select("name, logo_path").eq("id", id).maybeSingle(),
+    supabase.rpc("team_invite_code", { target_team: id }),
+    getPlayers(id),
+  ]);
   if (!team) notFound();
 
-  const { data: profiles } = await supabase
-    .from("profiles")
-    .select("id, username, display_name")
-    .in("id", members?.map((member) => member.profile_id) ?? []);
-
-  const players = (profiles ?? [])
-    .map((profile) => ({
-      id: String(profile.id),
-      name: String(profile.display_name ?? profile.username),
-    }))
-    .sort((a, b) => a.name.localeCompare(b.name));
-  const captainId =
-    members?.find((member) => member.role === "captain")?.profile_id ?? "";
+  const captainId = players.find((player) => player.isCaptain)?.id ?? "";
 
   return (
     <div className="flex flex-col gap-6">
@@ -46,29 +35,35 @@ export default async function AdminTeamPage({
         <h1 className="page-title">{team.name}</h1>
       </div>
 
-      <section className="card flex flex-col gap-3">
-        <h2 className="section-title">Invite link</h2>
-        {code && <CopyLink path={`/join/${code}`} />}
-      </section>
-
-      <section className="card flex flex-col gap-3">
-        <h2 className="section-title">Captain</h2>
+      <section className="card flex flex-col gap-4">
+        <LogoUploader teamId={id} name={team.name} path={team.logo_path} />
+        <h2 className="section-title">Details</h2>
+        <ActionForm action={renameTeam} className="flex flex-wrap gap-2">
+          <input type="hidden" name="team_id" value={id} />
+          <input
+            name="name"
+            aria-label="Team name"
+            defaultValue={team.name}
+            required
+            minLength={2}
+            maxLength={40}
+            className="input flex-1"
+          />
+          <button className="btn">Rename</button>
+        </ActionForm>
         <CaptainForm teamId={id} captainId={captainId} players={players} />
       </section>
 
-      <section className="card">
-        <h2 className="section-title">Players ({players.length})</h2>
-        <ul className="mt-3 divide-y divide-zinc-200 dark:divide-zinc-800">
-          {players.map((player) => (
-            <li key={player.id} className="py-2">
-              {player.name}
-              {player.id === captainId && (
-                <span className="ml-2 muted">Captain</span>
-              )}
-            </li>
-          ))}
-        </ul>
-      </section>
+      {code && <InviteLink teamId={id} code={code} />}
+      <PlayerList players={players} canManage />
+
+      <ActionForm
+        action={deleteTeam}
+        confirm={`Delete ${team.name}? Its matches will be deleted too. This cannot be undone.`}
+      >
+        <input type="hidden" name="team_id" value={id} />
+        <button className="btn-danger">Delete team</button>
+      </ActionForm>
     </div>
   );
 }

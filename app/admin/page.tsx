@@ -1,7 +1,9 @@
-import { redirect } from "next/navigation";
 import CreateTeamForm from "@/components/CreateTeamForm";
-import { createClient } from "@/lib/supabase/server";
 import Link from "next/link";
+import TeamLogo from "@/components/TeamLogo";
+
+import { createClient } from "@/lib/supabase/server";
+import { redirect } from "next/navigation";
 
 export default async function AdminPage() {
   const supabase = await createClient();
@@ -10,7 +12,7 @@ export default async function AdminPage() {
 
   const { data: teams } = await supabase
     .from("teams")
-    .select("id, name")
+    .select("id, name, logo_path")
     .order("name");
 
   return (
@@ -24,8 +26,9 @@ export default async function AdminPage() {
           <li key={team.id}>
             <Link
               href={`/admin/teams/${team.id}`}
-              className="card block font-medium transition hover:border-zinc-400 dark:hover:border-zinc-600"
+              className="card flex items-center gap-3 font-medium transition hover:border-zinc-400 dark:hover:border-zinc-600"
             >
+              <TeamLogo name={team.name} path={team.logo_path} />
               {team.name}
             </Link>
           </li>

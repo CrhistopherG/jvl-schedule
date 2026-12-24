@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 
@@ -26,9 +27,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
-        <Header />
+        <Suspense fallback={<div className="h-18" />}>
+          <Header />
+        </Suspense>
         <main className="flex-1 w-full max-w-5xl mx-auto px-5 py-8">
-          {children}
+          <Suspense fallback={<p className="muted">Loading...</p>}>
+            {children}
+          </Suspense>
         </main>
       </body>
     </html>
