@@ -1,4 +1,9 @@
+import ActionForm from "@/components/ActionForm";
+import InviteLink from "@/components/InviteLink";
+import PlayerList from "@/components/PlayerList";
+import { leaveTeam } from "@/app/team/actions";
 import { createClient } from "@/lib/supabase/server";
+import { getPlayers } from "@/lib/teams";
 
 export default async function TeamPage() {
   const supabase = await createClient();
@@ -11,7 +16,7 @@ export default async function TeamPage() {
 
   const { data: membership } = await supabase
     .from("team_members")
-    .select("team_id, role")
+    .select("team_id")
     .eq("profile_id", userId)
     .maybeSingle();
 
@@ -24,16 +29,30 @@ export default async function TeamPage() {
     );
   }
 
-  const { data: team } = await supabase
-    .from("teams")
-    .select("name")
-    .eq("id", membership.team_id)
-    .maybeSingle();
+  const teamId = membership.team_id;
+  const [{ data: team }, { data: canManage }, { data: code }, players] =
+    await Promise.all([
+      supabase.from("teams").select("name").eq("id", teamId).maybeSingle(),
+      supabase.rpc("can_manage_team", { target_team: teamId }),
+      supabase.rpc("team_invite_code", { target_team: teamId }),
+      getPlayers(teamId),
+    ]);
 
   return (
-    <>
+    <div className="flex flex-col gap-6">
       <h1 className="page-title">{team?.name}</h1>
-      <p className="muted">Your role: {membership.role}</p>
-    </>
+      {code && <InviteLink teamId={teamId} code={code} />}
+      <PlayerList
+        players={players}
+        userId={userId}
+        canManage={Boolean(canManage)}
+      />
+      <ActionForm
+        action={leaveTeam}
+        confirm="Are you sure you want to leave the team?"
+      >
+        <button className="btn-danger">Leave team</button>
+      </ActionForm>
+    </div>
   );
 }

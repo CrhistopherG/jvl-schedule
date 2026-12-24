@@ -1,5 +1,6 @@
 "use server";
 
+import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 
@@ -33,4 +34,36 @@ export async function setCaptain(_prev: string, formData: FormData) {
 
   revalidatePath("/", "layout");
   return "Captain updated.";
+}
+
+export async function renameTeam(_prev: string, formData: FormData) {
+  const name = String(formData.get("name") ?? "").trim();
+  if (name.length < 2 || name.length > 40) {
+    return "The team name must have 2 to 40 characters.";
+  }
+
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("teams")
+    .update({ name })
+    .eq("id", String(formData.get("team_id") ?? ""))
+    .select("id");
+  if (error?.code === "23505") return "That team name is taken.";
+  if (error || !data.length) return "Could not rename the team. Try again.";
+
+  revalidatePath("/", "layout");
+  return "Name saved.";
+}
+
+export async function deleteTeam(_prev: string, formData: FormData) {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("teams")
+    .delete()
+    .eq("id", String(formData.get("team_id") ?? ""))
+    .select("id");
+  if (error || !data.length) return "Could not delete the team. Try again.";
+
+  revalidatePath("/", "layout");
+  redirect("/admin");
 }
