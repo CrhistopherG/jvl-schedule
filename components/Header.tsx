@@ -39,9 +39,9 @@ export default async function Header() {
           </span>
         </Link>
         <nav className="flex items-center gap-x-4 text-sm font-semibold leading-6 text-zinc-900 dark:text-zinc-100">
+          {profile?.is_admin && <NavLink href="/admin">Admin</NavLink>}
           <NavLink href="/games">Games</NavLink>
           <NavLink href="/team">Team</NavLink>
-          {profile?.is_admin && <NavLink href="/admin">Admin</NavLink>}
           {userId ? (
             <>
               <NavLink href="/profile">

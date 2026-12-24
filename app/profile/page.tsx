@@ -15,14 +15,14 @@ export default async function ProfilePage() {
     .maybeSingle();
 
   return (
-    <>
-      <h1 className="text-2xl font-bold">
+    <div className="mx-auto max-w-md">
+      <h1 className="page-title">
         {profile?.display_name ? "Profile" : "Choose your in-game name"}
       </h1>
-      <p className="text-zinc-500">Discord: {profile?.username}</p>
+      <p className="mt-1 muted">Discord: {profile?.username}</p>
       <DisplayNameForm
         currentName={profile?.display_name ?? profile?.username ?? ""}
       />
-    </>
+    </div>
   );
 }
