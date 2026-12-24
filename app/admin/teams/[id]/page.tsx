@@ -1,10 +1,11 @@
 import Link from "next/link";
-import { notFound, redirect } from "next/navigation";
-import { deleteTeam, renameTeam } from "@/app/admin/actions";
 import ActionForm from "@/components/ActionForm";
 import CaptainForm from "@/components/CaptainForm";
 import InviteLink from "@/components/InviteLink";
 import PlayerList from "@/components/PlayerList";
+import LogoUploader from "@/components/LogoUploader";
+import { deleteTeam, renameTeam } from "@/app/admin/actions";
+import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getPlayers } from "@/lib/teams";
 
@@ -17,7 +18,7 @@ export default async function AdminTeamPage({
   if (!isAdmin) redirect("/");
 
   const [{ data: team }, { data: code }, players] = await Promise.all([
-    supabase.from("teams").select("name").eq("id", id).maybeSingle(),
+    supabase.from("teams").select("name, logo_path").eq("id", id).maybeSingle(),
     supabase.rpc("team_invite_code", { target_team: id }),
     getPlayers(id),
   ]);
@@ -35,6 +36,7 @@ export default async function AdminTeamPage({
       </div>
 
       <section className="card flex flex-col gap-4">
+        <LogoUploader teamId={id} name={team.name} path={team.logo_path} />
         <h2 className="section-title">Details</h2>
         <ActionForm action={renameTeam} className="flex flex-wrap gap-2">
           <input type="hidden" name="team_id" value={id} />

@@ -1,6 +1,8 @@
 import ActionForm from "@/components/ActionForm";
 import InviteLink from "@/components/InviteLink";
 import PlayerList from "@/components/PlayerList";
+import LogoUploader from "@/components/LogoUploader";
+import TeamLogo from "@/components/TeamLogo";
 import { leaveTeam } from "@/app/team/actions";
 import { createClient } from "@/lib/supabase/server";
 import { getPlayers } from "@/lib/teams";
@@ -32,7 +34,11 @@ export default async function TeamPage() {
   const teamId = membership.team_id;
   const [{ data: team }, { data: canManage }, { data: code }, players] =
     await Promise.all([
-      supabase.from("teams").select("name").eq("id", teamId).maybeSingle(),
+      supabase
+        .from("teams")
+        .select("name, logo_path")
+        .eq("id", teamId)
+        .maybeSingle(),
       supabase.rpc("can_manage_team", { target_team: teamId }),
       supabase.rpc("team_invite_code", { target_team: teamId }),
       getPlayers(teamId),
@@ -40,7 +46,18 @@ export default async function TeamPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="page-title">{team?.name}</h1>
+      <div className="flex items-center gap-4">
+        <div className="flex items-center gap-4">
+          <TeamLogo name={team?.name ?? ""} path={team?.logo_path} size={64} />
+          <div>
+            <p className="muted">Your matches by round</p>
+            <h1 className="page-title">{team?.name}</h1>
+          </div>
+        </div>
+      </div>
+      {canManage && team && (
+        <LogoUploader teamId={teamId} name={team.name} path={team.logo_path} />
+      )}
       {code && <InviteLink teamId={teamId} code={code} />}
       <PlayerList
         players={players}
