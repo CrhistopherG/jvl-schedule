@@ -18,3 +18,25 @@ export async function saveAvailability(matchId: string, slots: string[]) {
   revalidatePath("/", "layout");
   return "";
 }
+
+export async function pickSlot(matchId: string, slot: string | null) {
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("pick_slot", {
+    target_match: matchId,
+    target_slot: slot,
+  });
+
+  if (error?.message.includes("not_captain")) {
+    return "Only the match captains can accept times.";
+  }
+  if (error?.message.includes("match_closed")) {
+    return "This match is already scheduled or the deadline has passed.";
+  }
+  if (error?.message.includes("invalid_slot")) {
+    return "That time has passed or is outside the round.";
+  }
+  if (error) return "Could not save your choice. Try again.";
+
+  revalidatePath("/", "layout");
+  return "";
+}
