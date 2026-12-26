@@ -49,10 +49,7 @@ export default async function TeamPage() {
       <div className="flex items-center gap-4">
         <div className="flex items-center gap-4">
           <TeamLogo name={team?.name ?? ""} path={team?.logo_path} size={64} />
-          <div>
-            <p className="muted">Your matches by round</p>
-            <h1 className="page-title">{team?.name}</h1>
-          </div>
+          <h1 className="page-title">{team?.name}</h1>
         </div>
       </div>
       {canManage && team && (

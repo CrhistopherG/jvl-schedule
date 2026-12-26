@@ -2,6 +2,7 @@ import Image from "next/image";
 import HomePage from "@/components/HomePage";
 import JoinTeamForm from "@/components/JoinTeamForm";
 import { createClient } from "@/lib/supabase/server";
+import TeamLogo from "@/components/TeamLogo";
 
 export default async function Home({ searchParams }: PageProps<"/">) {
   const { error } = await searchParams;
@@ -33,14 +34,19 @@ export default async function Home({ searchParams }: PageProps<"/">) {
 
   const { data: team } = await supabase
     .from("teams")
-    .select("name")
+    .select("name, logo_path")
     .eq("id", membership.team_id)
     .maybeSingle();
 
   return (
     <>
-      <p className="muted">Your matches by round</p>
-      <h1 className="page-title">{team?.name}</h1>
+      <div className="flex items-center gap-4">
+        <TeamLogo name={team?.name ?? ""} path={team?.logo_path} size={64} />
+        <div>
+          <p className="muted">Your matches by round</p>
+          <h1 className="page-title">{team?.name}</h1>
+        </div>
+      </div>
       <p className="mt-6 card muted">
         There are no matches assigned to your team yet.
       </p>
