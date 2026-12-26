@@ -3,8 +3,14 @@ import { notFound, redirect } from "next/navigation";
 import AvailabilityGrid from "@/components/AvailabilityGrid";
 import LocalTime from "@/components/LocalTime";
 import MatchStatus from "@/components/MatchStatus";
+import SchedulePanel from "@/components/SchedulePanel";
 import TeamLogo from "@/components/TeamLogo";
-import { listSlots, type SlotPlayers } from "@/lib/availability";
+import {
+  findValidSlots,
+  listSlots,
+  pickSuggestions,
+  type SlotPlayers,
+} from "@/lib/availability";
 import {
   MATCH_COLUMNS,
   ROUND_COLUMNS,
@@ -93,6 +99,22 @@ export default async function MatchPage({
   const homeMarked = homePlayers.filter((p) => slotsByPlayer.has(p.id)).length;
   const awayMarked = awayPlayers.filter((p) => slotsByPlayer.has(p.id)).length;
 
+  const valid = findValidSlots(players, now).filter(({ slot }) =>
+    validSlots.has(slot),
+  );
+  const isCaptain = (team: typeof homePlayers) =>
+    team.some((player) => player.isCaptain && player.id === userId);
+  const mySide = isCaptain(homePlayers)
+    ? "home"
+    : isCaptain(awayPlayers)
+      ? "away"
+      : null;
+
+  const futurePick = (pick: string | null) =>
+    pick && new Date(pick).getTime() >= now
+      ? new Date(pick).toISOString()
+      : null;
+
   return (
     <div className="flex flex-col gap-8">
       <div className="flex flex-col gap-4">
@@ -132,6 +154,33 @@ export default async function MatchPage({
           </div>
         </div>
       </div>
+
+      {match.scheduled_at && (
+        <section className="card border-emerald-200 bg-emerald-50 dark:border-emerald-900 dark:bg-emerald-950">
+          <p className="text-sm text-emerald-700 dark:text-emerald-200">
+            Match scheduled for
+          </p>
+          <p className="mt-1 text-lg font-bold sm:text-2xl">
+            <LocalTime value={match.scheduled_at} />
+          </p>
+        </section>
+      )}
+
+      {(isPlayer || isAdmin) && !match.scheduled_at && (
+        <section className="card flex flex-col gap-4">
+          <h2 className="section-title">Suggested times</h2>
+          <SchedulePanel
+            matchId={match.id}
+            homeName={home.name}
+            awayName={away.name}
+            suggestions={pickSuggestions(valid)}
+            valid={valid}
+            pickHome={futurePick(match.pick_home)}
+            pickAway={futurePick(match.pick_away)}
+            mySide={isOpen ? mySide : null}
+          />
+        </section>
+      )}
 
       {isPlayer || isAdmin ? (
         <section className="card flex flex-col gap-4">

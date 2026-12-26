@@ -8,16 +8,16 @@
 
 ## About
 
-JVL Schedule is a web app for a [Just Volleyball](https://jvl-schedule.vercel.app/) league. Players from different countries mark when they can play, and the app will suggest times when both teams have enough players available.
+JVL Schedule is a web app for a [Just Volleyball](https://store.steampowered.com/app/5037200/just_volleyball/) league. Players from different countries mark when they can play, and the app will suggest times when both teams have enough players available.
 
 ## Roadmap
 
 - [x] Discord login
 - [x] Editable in-game display name
 - [X] Teams and invite links
-- [ ] Rounds and matches managed by admins
-- [ ] Availability grid in each player's local time
-- [ ] Suggested match times and captain approval
+- [x] Rounds and matches managed by admins
+- [x] Availability grid in each player's local time
+- [x] Suggested match times and captain approval
 - [ ] English and Spanish interface
 
 ## Tech stack
