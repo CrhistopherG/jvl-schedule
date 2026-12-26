@@ -154,8 +154,8 @@ export default async function AdminRoundPage({
               </div>
 
               <details>
-                <summary className="cursor-pointer muted">
-                  Admin options
+                <summary className="cursor-pointer muted list-none [&::-webkit-details-marker]:hidden">
+                  + Admin options
                 </summary>
                 <div className="mt-3 flex flex-wrap items-end gap-3">
                   <ActionForm
@@ -195,7 +195,7 @@ export default async function AdminRoundPage({
       </section>
 
       <details className="card">
-        <summary className="cursor-pointer font-medium">Edit round</summary>
+        <summary className="cursor-pointer font-medium list-none [&::-webkit-details-marker]:hidden">Edit round</summary>
         <ActionForm
           action={updateRound}
           className="mt-4 grid gap-4 sm:grid-cols-2"
