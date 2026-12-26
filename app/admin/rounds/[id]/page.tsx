@@ -135,7 +135,10 @@ export default async function AdminRoundPage({
           return (
             <article key={match.id} className="card flex flex-col gap-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <div className="flex flex-wrap items-center gap-2 font-medium">
+                <Link
+                  href={`/matches/${match.id}`}
+                  className="flex flex-wrap items-center gap-2 font-medium hover:underline"
+                >
                   <TeamLogo
                     name={home?.name ?? ""}
                     path={home?.logo_path}
@@ -149,7 +152,7 @@ export default async function AdminRoundPage({
                     size={28}
                   />
                   {away?.name}
-                </div>
+                </Link>
                 <MatchStatus match={match} round={round} />
               </div>
 
@@ -195,7 +198,9 @@ export default async function AdminRoundPage({
       </section>
 
       <details className="card">
-        <summary className="cursor-pointer font-medium list-none [&::-webkit-details-marker]:hidden">Edit round</summary>
+        <summary className="cursor-pointer font-medium list-none [&::-webkit-details-marker]:hidden">
+          Edit round
+        </summary>
         <ActionForm
           action={updateRound}
           className="mt-4 grid gap-4 sm:grid-cols-2"

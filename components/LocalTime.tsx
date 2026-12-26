@@ -13,6 +13,10 @@ const FORMATS = {
   date: { weekday: "short", day: "numeric", month: "short" },
 } satisfies Record<string, Intl.DateTimeFormatOptions>;
 
+export function formatLocal(value: string, format: keyof typeof FORMATS) {
+  return new Date(value).toLocaleString("en", FORMATS[format]);
+}
+
 export function ZoneBadge({ value }: { value?: string }) {
   const mounted = useMounted();
   if (!mounted) return null;
@@ -43,9 +47,7 @@ export default function LocalTime({
 
   return (
     <span className="whitespace-nowrap">
-      <time dateTime={value}>
-        {mounted ? new Date(value).toLocaleString("en", FORMATS[format]) : "…"}
-      </time>
+      <time dateTime={value}>{mounted ? formatLocal(value, format) : "…"}</time>
       {format === "full" && <ZoneBadge value={value} />}
     </span>
   );

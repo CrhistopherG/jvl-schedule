@@ -1,0 +1,163 @@
+import Link from "next/link";
+import { notFound, redirect } from "next/navigation";
+import AvailabilityGrid from "@/components/AvailabilityGrid";
+import LocalTime from "@/components/LocalTime";
+import MatchStatus from "@/components/MatchStatus";
+import TeamLogo from "@/components/TeamLogo";
+import { listSlots, type SlotPlayers } from "@/lib/availability";
+import {
+  MATCH_COLUMNS,
+  ROUND_COLUMNS,
+  currentTime,
+  type Match,
+  type Round,
+} from "@/lib/matches";
+import { createClient } from "@/lib/supabase/server";
+import { getPlayers } from "@/lib/teams";
+
+type Availability = { profile_id: string; slots: string[] };
+
+export default async function MatchPage({
+  params,
+}: PageProps<"/matches/[id]">) {
+  const { id } = await params;
+  const supabase = await createClient();
+  const { data: auth } = await supabase.auth.getClaims();
+  const userId = auth?.claims.sub;
+  if (!userId) redirect("/");
+
+  const { data: match } = await supabase
+    .from("matches")
+    .select(MATCH_COLUMNS)
+    .eq("id", id)
+    .maybeSingle<Match>();
+  if (!match) notFound();
+
+  const [
+    { data: round },
+    { data: teams },
+    { data: isAdmin },
+    { data: availability },
+    homePlayers,
+    awayPlayers,
+  ] = await Promise.all([
+    supabase
+      .from("rounds")
+      .select(ROUND_COLUMNS)
+      .eq("id", match.round_id)
+      .maybeSingle<Round>(),
+    supabase
+      .from("teams")
+      .select("id, name, logo_path")
+      .in("id", [match.home_team_id, match.away_team_id]),
+    supabase.rpc("is_admin"),
+    supabase.rpc("match_availability", { target_match: id }),
+    getPlayers(match.home_team_id),
+    getPlayers(match.away_team_id),
+  ]);
+  const home = teams?.find((team) => team.id === match.home_team_id);
+  const away = teams?.find((team) => team.id === match.away_team_id);
+  if (!round || !home || !away) notFound();
+
+  const now = await currentTime();
+  const isPlayer = [...homePlayers, ...awayPlayers].some(
+    (player) => player.id === userId,
+  );
+  const isOpen =
+    !match.scheduled_at && now <= new Date(round.deadline).getTime();
+
+  // Junta en cada bloque los nombres de los jugadores disponibles
+  const slots = listSlots(round.starts_at, round.ends_at);
+  const slotsByPlayer = new Map(
+    (availability as Availability[] | null)?.map((row) => [
+      row.profile_id,
+      row.slots.map((slot) => new Date(slot).toISOString()),
+    ]),
+  );
+  const players: SlotPlayers = {};
+  for (const [side, team] of [
+    ["home", homePlayers],
+    ["away", awayPlayers],
+  ] as const) {
+    for (const player of team) {
+      for (const slot of slotsByPlayer.get(player.id) ?? []) {
+        players[slot] ??= { home: [], away: [] };
+        players[slot][side].push(player.name);
+      }
+    }
+  }
+  const validSlots = new Set(slots);
+  const mine = (slotsByPlayer.get(userId) ?? []).filter((slot) =>
+    validSlots.has(slot),
+  );
+  const homeMarked = homePlayers.filter((p) => slotsByPlayer.has(p.id)).length;
+  const awayMarked = awayPlayers.filter((p) => slotsByPlayer.has(p.id)).length;
+
+  return (
+    <div className="flex flex-col gap-8">
+      <div className="flex flex-col gap-4">
+        <Link
+          href={isPlayer ? "/" : `/admin/rounds/${round.id}`}
+          className="muted"
+        >
+          ← {round.name}
+        </Link>
+        <div className="card flex flex-col gap-5">
+          <h1 className="grid grid-cols-[1fr_auto_1fr] items-center gap-3 text-lg font-bold tracking-tight sm:gap-6 sm:text-2xl">
+            <span className="flex min-w-0 flex-col items-center gap-2 text-center sm:flex-row sm:justify-end sm:gap-3 sm:text-left">
+              <TeamLogo name={home.name} path={home.logo_path} size={56} />
+              <span className="max-w-full min-w-0 wrap-break-word">
+                {home.name}
+              </span>
+            </span>
+            <span className="rounded-full bg-zinc-100 px-3 py-1 text-xs tracking-wider text-zinc-500 uppercase dark:bg-zinc-800 dark:text-zinc-400">
+              vs
+            </span>
+            <span className="flex min-w-0 flex-col items-center gap-2 text-center sm:flex-row sm:gap-3 sm:text-left">
+              <TeamLogo name={away.name} path={away.logo_path} size={56} />
+              <span className="max-w-full min-w-0 wrap-break-word">
+                {away.name}
+              </span>
+            </span>
+          </h1>
+          <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 border-t border-zinc-100 pt-4 muted dark:border-zinc-800">
+            <MatchStatus match={match} round={round} />
+            <span>
+              Window: <LocalTime value={round.starts_at} /> –{" "}
+              <LocalTime value={round.ends_at} />
+            </span>
+            <span>
+              Deadline: <LocalTime value={round.deadline} />
+            </span>
+          </div>
+        </div>
+      </div>
+
+      {isPlayer || isAdmin ? (
+        <section className="card flex flex-col gap-4">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h2 className="section-title">Availability</h2>
+            <p className="muted">
+              Marked: {home.name} {homeMarked}/{homePlayers.length} ·{" "}
+              {away.name} {awayMarked}/{awayPlayers.length}
+            </p>
+          </div>
+          <AvailabilityGrid
+            matchId={match.id}
+            slots={slots}
+            mine={mine}
+            players={players}
+            homeName={home.name}
+            awayName={away.name}
+            canEdit={isPlayer && isOpen}
+            now={now}
+          />
+        </section>
+      ) : (
+        <p className="card muted">
+          Only players on these teams can see their availability.
+        </p>
+      )}
+    </div>
+  );
+}

@@ -1,3 +1,5 @@
+import { io } from "next/cache";
+
 export type Round = {
   id: string;
   name: string;
@@ -25,4 +27,10 @@ export function matchState(match: Match, round: Round) {
   if (Date.now() > new Date(round.deadline).getTime()) return "expired";
   if (match.pick_home || match.pick_away) return "proposed";
   return "pending";
+}
+
+// La hora actual solo se puede leer al atender una visita
+export async function currentTime() {
+  await io();
+  return Date.now();
 }
