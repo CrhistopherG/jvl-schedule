@@ -48,7 +48,7 @@ begin
   end if;
 
   insert into public.rounds (name, starts_at, ends_at, deadline)
-  values ('Demo pending', now() + interval '1 day', now() + interval '8 days', now() + interval '6 days')
+  values ('Demo pending', now() - interval '1 day', now() + interval '8 days', now() + interval '6 days')
   returning id into new_round;
   insert into public.matches (round_id, home_team_id, away_team_id)
   values (new_round, eagles, sharks);
@@ -70,5 +70,21 @@ begin
   returning id into new_round;
   insert into public.matches (round_id, home_team_id, away_team_id)
   values (new_round, eagles, sharks);
+  
+  insert into public.availability (match_id, profile_id, slot_start)
+  select m.id, u.id, slot
+  from public.matches m
+  join public.rounds r on r.id = m.round_id and r.name = 'Demo pending'
+  join public.team_members tm on tm.team_id in (m.home_team_id, m.away_team_id)
+  join auth.users u
+    on u.id = tm.profile_id and u.email like 'demo-player-%@jvl-demo.invalid'
+  cross join generate_series(
+    date_trunc('hour', r.starts_at) + interval '1 hour',
+    r.ends_at - interval '30 minutes',
+    interval '30 minutes'
+  ) as slot
+  where extract(hour from slot at time zone 'utc') in (
+    case when tm.team_id = eagles then 1 else 3 end, 2
+  );
 end;
 $$;

@@ -27,10 +27,9 @@ export default async function AdminPage() {
 
   return (
     <div className="flex flex-col gap-10">
-      <h1 className="page-title">Admin</h1>
 
       <section className="flex flex-col gap-3">
-        <h2 className="section-title">Rounds</h2>
+        <h2 className="page-title">Rounds</h2>
         <details className="card">
           <summary className="cursor-pointer font-medium list-none [&::-webkit-details-marker]:hidden"> + New round</summary>
           <ActionForm
@@ -77,7 +76,7 @@ export default async function AdminPage() {
       </section>
 
       <section>
-        <h2 className="section-title">Teams ({teams?.length ?? 0})</h2>
+        <h2 className="page-title">Teams ({teams?.length ?? 0})</h2>
         <CreateTeamForm />
         <ul className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {teams?.map((team) => (
@@ -92,6 +91,9 @@ export default async function AdminPage() {
             </li>
           ))}
         </ul>
+        <p className="muted">
+          {teams?.length === 0 && "No teams created yet."}
+        </p>
       </section>
     </div>
   );

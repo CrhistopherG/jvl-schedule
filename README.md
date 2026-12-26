@@ -8,9 +8,7 @@
 
 ## About
 
-JVL Schedule is a web app for a [Just Volleyball](https://www.google.com) league. Players from
-different countries mark when they can play, and the app will suggest times
-when both teams have enough players available.
+JVL Schedule is a web app for a [Just Volleyball](https://jvl-schedule.vercel.app/) league. Players from different countries mark when they can play, and the app will suggest times when both teams have enough players available.
 
 ## Roadmap
 
@@ -61,6 +59,14 @@ You need Node.js 20.9 or later, a Supabase project and a Discord application.
    ```bash
    npm run dev
    ```
+
+## Deployment
+
+1. Import the repository in [Vercel](https://vercel.com/new).
+2. Add `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
+   as environment variables.
+3. In Supabase, add `https://<your-domain>/auth/callback**` to the allowed
+   redirect URLs.
 
 ## Project structure
 

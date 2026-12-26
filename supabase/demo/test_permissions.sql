@@ -16,6 +16,12 @@ declare
     join public.rounds r on r.id = m.round_id
     where r.name = 'Demo pending'
   );
+  scheduled_match uuid := (
+    select m.id from public.matches m
+    join public.rounds r on r.id = m.round_id
+    where r.name = 'Demo scheduled'
+  );
+  good_slot timestamptz := date_trunc('hour', now()) + interval '3 days';
   new_round text := $q$insert into public.rounds (name, starts_at, ends_at, deadline)
     values ('X', now(), now() + interval '1 day', now())$q$;
   set_time text := format('update public.matches set scheduled_at = now() where id = %L', target_match);
@@ -42,6 +48,12 @@ begin
       ('player', player, 'create team', 'blocked', 'insert into public.teams (name) values (''X'')'),
       ('player', player, 'create round', 'blocked', new_round),
       ('player', player, 'set match time', 'blocked', set_time),
+      ('visitor', null, 'read availability', 'blocked', 'select match_id from public.availability'),
+      ('player', player, 'read availability', 'allowed', format('select * from public.match_availability(%L)', target_match)),
+      ('player', player, 'save availability', 'allowed', format('select public.set_availability(%L, array[%L::timestamptz])', target_match, good_slot)),
+      ('player', player, 'mark outside the round', 'blocked', format('select public.set_availability(%L, array[%L::timestamptz])', target_match, good_slot + interval '30 days')),
+      ('player', player, 'mark a scheduled match', 'blocked', format('select public.set_availability(%L, array[%L::timestamptz])', scheduled_match, good_slot)),
+      ('player', player, 'mark for another player', 'blocked', format('insert into public.availability values (%L, %L, %L)', target_match, captain, good_slot + interval '12 hours')),
       ('captain', captain, 'remove own player', 'allowed', format('delete from public.team_members where profile_id = %L', player)),
       ('captain', captain, 'change own logo', 'allowed', format('select public.set_team_logo(%L, null)', sharks)),
       ('captain', captain, 'remove rival player', 'blocked', format('delete from public.team_members where profile_id = %L', rival)),

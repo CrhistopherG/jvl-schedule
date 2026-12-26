@@ -9,7 +9,7 @@ export default function CreateTeamForm() {
   return (
     <form action={formAction} className="mt-3 flex max-w-sm flex-col gap-3">
       <label htmlFor="name" className="label">
-        Team name
+        Write a name for the new team
       </label>
       <input
         id="name"
