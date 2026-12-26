@@ -16,7 +16,7 @@ when both teams have enough players available.
 
 - [x] Discord login
 - [x] Editable in-game display name
-- [ ] Teams and invite links
+- [X] Teams and invite links
 - [ ] Rounds and matches managed by admins
 - [ ] Availability grid in each player's local time
 - [ ] Suggested match times and captain approval
