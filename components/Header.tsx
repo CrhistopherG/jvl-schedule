@@ -56,13 +56,6 @@ export default async function Header() {
           ) : (
             <LoginButton />
           )}
-          <button
-            aria-label="Cambiar a español"
-            title="Cambiar a español"
-            className="ml-1 rounded-lg border border-zinc-300 px-2.5 py-1.5 text-xs font-medium transition hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800"
-          >
-            🌐 Español
-          </button>
         </nav>
       </div>
     </header>
