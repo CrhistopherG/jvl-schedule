@@ -35,12 +35,13 @@ export default async function Header() {
           />
           <span className="text-lg">
             JVL
-            <span className="ms-1 text-(--color-primary)">Schedule</span>
+            <span className="ms-1 text-primary">Schedule</span>
           </span>
         </Link>
-        <nav className="flex items-center gap-x-4 text-sm font-semibold leading-6 text-zinc-900 dark:text-zinc-100">
+        <nav className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm font-semibold leading-6 text-zinc-900 dark:text-zinc-100">
           {profile?.is_admin && <NavLink href="/admin">Admin</NavLink>}
-          <NavLink href="/games">Games</NavLink>
+          <NavLink href="/league-schedule">League Schedule</NavLink>
+          <NavLink href="/matches">Matches</NavLink>
           <NavLink href="/team">Team</NavLink>
           {userId ? (
             <>
