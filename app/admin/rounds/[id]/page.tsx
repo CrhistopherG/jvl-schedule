@@ -83,7 +83,12 @@ export default async function AdminRoundPage({
         <Link href="/admin" className="muted">
           ← Back to admin
         </Link>
-        <h1 className="page-title">{round.name}</h1>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h1 className="page-title">{round.name}</h1>
+          <Link href={`/rounds/${round.id}/export`} className="btn-secondary">
+            Export image
+          </Link>
+        </div>
         <p className="muted">
           <LocalTime value={round.starts_at} /> –{" "}
           <LocalTime value={round.ends_at} /> · Deadline:{" "}
