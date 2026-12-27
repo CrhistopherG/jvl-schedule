@@ -8,7 +8,7 @@
 
 ## About
 
-JVL Schedule is a web app for a [Just Volleyball](https://store.steampowered.com/app/5037200/just_volleyball/) league. Players from different countries mark when they can play, and the app will suggest times when both teams have enough players available.
+JVL Schedule is a web app for a [Just Volleyball](https://store.steampowered.com/app/5037200/just_volleyball/) league. Players from different countries mark when they can play, and the app suggests times when both teams have enough players available.
 
 ## Roadmap
 
@@ -19,6 +19,10 @@ JVL Schedule is a web app for a [Just Volleyball](https://store.steampowered.com
 - [x] Availability grid in each player's local time
 - [x] Suggested match times and captain approval
 - [x] Export a round as an image
+- [x] League calendar with filters by round and team
+- [ ] Match results: record the final score of each match
+- [ ] Standings: wins, losses and sets for each team
+- [ ] Match results: record every player performance of each match
 
 ## Tech stack
 
