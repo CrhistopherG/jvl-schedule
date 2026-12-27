@@ -94,6 +94,12 @@ export default async function Home({ searchParams }: PageProps<"/">) {
               <span className="badge bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">
                 Schedule before <LocalTime value={round.deadline} />
               </span>
+              <Link
+                href={`/rounds/${round.id}/export`}
+                className="ml-auto muted hover:underline"
+              >
+                Export image
+              </Link>
             </div>
             <div className="grid gap-3 sm:grid-cols-2">
               {roundMatches.map((match) => {
