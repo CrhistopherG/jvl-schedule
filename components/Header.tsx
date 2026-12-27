@@ -20,14 +20,11 @@ export default async function Header() {
     : { data: null };
 
   return (
-    <header className="sticky w-full top-0 z-30 border-b border-zinc-200 bg-white/50 backdrop-blur dark:border-zinc-700 dark:bg-black/50">
-      <div className="mx-auto flex max-w-5xl px-5 flex-wrap items-center justify-between gap-x-4 gap-y-2 py-3">
-        <Link
-          href="/"
-          className="flex items-center font-bold justify-between gap-x-1 text-sm leading-6 text-zinc-900 dark:text-zinc-100"
-        >
+    <header className="sticky top-0 z-30 w-full border-b border-zinc-200 bg-white/80 backdrop-blur dark:border-zinc-700 dark:bg-black/80">
+      <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-5 gap-y-1 px-5 py-2 text-sm leading-6 font-semibold text-zinc-900 sm:py-3 dark:text-zinc-100">
+        <Link href="/" className="mr-auto flex items-center gap-x-1 font-bold">
           <Image
-            className="h-auto w-12"
+            className="h-auto w-10 sm:w-12"
             src="/jvl-logo.png"
             alt="JVL logo"
             width={50}
@@ -35,28 +32,36 @@ export default async function Header() {
           />
           <span className="text-lg">
             JVL
-            <span className="ms-1 text-(--color-primary)">Schedule</span>
+            <span className="ms-1 text-primary">Schedule</span>
           </span>
         </Link>
-        <nav className="flex items-center gap-x-4 text-sm font-semibold leading-6 text-zinc-900 dark:text-zinc-100">
-          {profile?.is_admin && <NavLink href="/admin">Admin</NavLink>}
-          <NavLink href="/games">Games</NavLink>
-          <NavLink href="/team">Team</NavLink>
-          {userId ? (
-            <>
+
+        {/* En móvil los enlaces ocupan su propia fila, debajo del logo */}
+        {userId && (
+          <nav className="order-last flex w-full justify-between gap-x-2 overflow-x-auto py-1 whitespace-nowrap sm:order-none sm:w-auto sm:gap-x-4">
+            {profile?.is_admin && <NavLink href="/admin">Admin</NavLink>}
+            <NavLink href="/league-schedule">League Schedule</NavLink>
+            <NavLink href="/matches">Matches</NavLink>
+            <NavLink href="/team">Team</NavLink>
+          </nav>
+        )}
+
+        {userId ? (
+          <div className="flex items-center gap-x-4 whitespace-nowrap">
+            <span className="max-w-24 truncate py-1 sm:max-w-32">
               <NavLink href="/profile">
                 {profile?.display_name ?? profile?.username ?? "Profile"}
               </NavLink>
-              <form action={signOut}>
-                <button className="cursor-pointer text-zinc-500" type="submit">
-                  Sign out
-                </button>
-              </form>
-            </>
-          ) : (
-            <LoginButton />
-          )}
-        </nav>
+            </span>
+            <form action={signOut}>
+              <button className="cursor-pointer text-zinc-500" type="submit">
+                Sign out
+              </button>
+            </form>
+          </div>
+        ) : (
+          <LoginButton />
+        )}
       </div>
     </header>
   );

@@ -168,7 +168,7 @@ export default async function AdminRoundPage({
                 <div className="mt-3 flex flex-wrap items-end gap-3">
                   <ActionForm
                     action={scheduleMatch}
-                    className="flex flex-wrap items-end gap-2"
+                    className="flex min-w-0 flex-wrap items-end gap-2"
                   >
                     <input type="hidden" name="match_id" value={match.id} />
                     <DateTimeField

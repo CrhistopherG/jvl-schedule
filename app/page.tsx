@@ -1,17 +1,41 @@
-import Image from "next/image";
 import Link from "next/link";
 import HomePage from "@/components/HomePage";
-import JoinTeamForm from "@/components/JoinTeamForm";
 import LocalTime from "@/components/LocalTime";
-import MatchStatus from "@/components/MatchStatus";
+import NoTeam from "@/components/NoTeam";
 import TeamLogo from "@/components/TeamLogo";
 import {
   MATCH_COLUMNS,
+  MATCH_LENGTH,
   ROUND_COLUMNS,
+  currentTime,
   type Match,
   type Round,
 } from "@/lib/matches";
 import { createClient } from "@/lib/supabase/server";
+
+type Team = { id: string; name: string; logo_path: string | null };
+
+const toTime = (value: string) => new Date(value).getTime();
+
+function timeUntil(value: string, now: number) {
+  const hours = Math.floor((toTime(value) - now) / (60 * 60 * 1000));
+  if (hours < 0) return "Playing now";
+  if (hours < 1) return "In less than 1 hour";
+  if (hours < 24) return `In ${hours} ${hours === 1 ? "hour" : "hours"}`;
+  const days = Math.floor(hours / 24);
+  return `In ${days} ${days === 1 ? "day" : "days"}`;
+}
+
+function NextMatchTeam({ team }: { team?: Team }) {
+  return (
+    <span className="flex min-w-0 flex-col items-center gap-2 text-center">
+      <TeamLogo name={team?.name ?? "?"} path={team?.logo_path} size={64} />
+      <span className="line-clamp-2 max-w-full font-semibold break-words sm:text-lg">
+        {team?.name}
+      </span>
+    </span>
+  );
+}
 
 export default async function Home({ searchParams }: PageProps<"/">) {
   const { error } = await searchParams;
@@ -23,25 +47,12 @@ export default async function Home({ searchParams }: PageProps<"/">) {
 
   const { data: membership } = await supabase
     .from("team_members")
-    .select("team_id")
+    .select("team_id, role")
     .eq("profile_id", userId)
     .maybeSingle();
 
-  if (!membership) {
-    return (
-      <div className="mx-auto flex max-w-md flex-col items-center gap-5 py-10 text-center">
-        <Image src="/jvl-logo.png" alt="" width={80} height={80} />
-        <h1 className="page-title">You&apos;re not on a team yet</h1>
-        <p className="muted">
-          Ask your captain for the invite link and open it, or paste the code
-          here.
-        </p>
-        <JoinTeamForm />
-      </div>
-    );
-  }
+  if (!membership) return <NoTeam />;
 
-  const teamId = membership.team_id;
   const [
     { data: matches },
     { data: rounds },
@@ -51,106 +62,220 @@ export default async function Home({ searchParams }: PageProps<"/">) {
     supabase
       .from("matches")
       .select(MATCH_COLUMNS)
-      .or(`home_team_id.eq.${teamId},away_team_id.eq.${teamId}`)
       .overrideTypes<Match[], { merge: false }>(),
     supabase
       .from("rounds")
       .select(ROUND_COLUMNS)
-      .order("starts_at", { ascending: false })
+      .order("deadline")
       .overrideTypes<Round[], { merge: false }>(),
     supabase.from("teams").select("id, name, logo_path"),
     supabase.rpc("my_marked_matches"),
   ]);
+  if (!matches || !rounds || !teams) {
+    return (
+      <p className="card muted">Could not load your matches. Try again.</p>
+    );
+  }
 
-  const teamById = new Map(teams?.map((team) => [team.id, team]));
-  const team = teamById.get(teamId);
+  const now = await currentTime();
+  const teamId = membership.team_id;
+  const isCaptain = membership.role === "captain";
+  const teamById = new Map<string, Team>(teams.map((team) => [team.id, team]));
+  const roundById = new Map(rounds.map((round) => [round.id, round]));
   const markedIds = new Set(marked as string[] | null);
+  const team = teamById.get(teamId);
+
+  const isMine = (match: Match) =>
+    match.home_team_id === teamId || match.away_team_id === teamId;
+
+  // Partidos con hora que todavía no terminan, del más próximo al más lejano
+  const upcoming = matches
+    .flatMap((match) =>
+      match.scheduled_at && toTime(match.scheduled_at) + MATCH_LENGTH > now
+        ? { ...match, scheduled_at: match.scheduled_at }
+        : [],
+    )
+    .sort((a, b) => toTime(a.scheduled_at) - toTime(b.scheduled_at));
+  const nextMatch = upcoming.find(isMine);
+
+  // Lo que le falta hacer al jugador en los partidos sin hora
+  const tasks = matches
+    .flatMap((match) => {
+      const round = roundById.get(match.round_id);
+      if (!round || !isMine(match) || match.scheduled_at) return [];
+      if (toTime(round.deadline) < now) return [];
+
+      const isHome = match.home_team_id === teamId;
+      const rival = teamById.get(
+        isHome ? match.away_team_id : match.home_team_id,
+      );
+      const myPick = isHome ? match.pick_home : match.pick_away;
+      const rivalPick = isHome ? match.pick_away : match.pick_home;
+      const mustAnswer =
+        isCaptain &&
+        rivalPick !== null &&
+        rivalPick !== myPick &&
+        toTime(rivalPick) > now;
+
+      if (!mustAnswer && markedIds.has(match.id)) return [];
+      return { id: match.id, round, rival, mustAnswer };
+    })
+    .sort((a, b) => toTime(a.round.deadline) - toTime(b.round.deadline));
+
+  // La ronda abierta que cierra primero
+  const currentRound = rounds.find((round) => toTime(round.deadline) >= now);
+  const roundMatches = matches.filter(
+    (match) => match.round_id === currentRound?.id,
+  );
+  const scheduledCount = roundMatches.filter(
+    (match) => match.scheduled_at,
+  ).length;
 
   return (
-    <div className="flex flex-col gap-10">
+    <div className="flex flex-col gap-8 sm:gap-10">
       <div className="flex items-center gap-4">
-        <TeamLogo name={team?.name ?? ""} path={team?.logo_path} size={64} />
-        <div>
-          <p className="muted">Your matches by round</p>
-          <h1 className="page-title">{team?.name}</h1>
+        <TeamLogo name={team?.name ?? "?"} path={team?.logo_path} size={56} />
+        <div className="min-w-0">
+          <p className="muted">Your team</p>
+          <h1 className="page-title break-words">{team?.name}</h1>
         </div>
       </div>
 
-      {!matches?.length && (
-        <p className="card muted">
-          There are no matches assigned to your team yet.
-        </p>
+      <section className="flex flex-col gap-3">
+        <h2 className="section-title">Next match</h2>
+        {nextMatch ? (
+          <Link
+            href={`/matches/${nextMatch.id}`}
+            className="card flex flex-col items-center gap-5 transition hover:border-zinc-400 sm:py-8 dark:hover:border-zinc-600"
+          >
+            <span className="badge bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-200">
+              {timeUntil(nextMatch.scheduled_at, now)}
+            </span>
+            <span className="grid w-full max-w-lg grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-start gap-3 sm:gap-6">
+              <NextMatchTeam team={teamById.get(nextMatch.home_team_id)} />
+              <span className="mt-5.5 text-sm font-semibold text-zinc-400">
+                VS
+              </span>
+              <NextMatchTeam team={teamById.get(nextMatch.away_team_id)} />
+            </span>
+            <span className="flex flex-col items-center gap-1 text-center">
+              <span className="font-semibold">
+                <LocalTime value={nextMatch.scheduled_at} />
+              </span>
+              <span className="muted">
+                {roundById.get(nextMatch.round_id)?.name}
+              </span>
+            </span>
+          </Link>
+        ) : (
+          <p className="card muted">Your team has no upcoming matches.</p>
+        )}
+      </section>
+
+      <section className="flex flex-col gap-3">
+        <div className="flex items-baseline justify-between gap-3">
+          <h2 className="section-title">Needs your attention</h2>
+          <Link href="/matches" className="shrink-0 muted hover:underline">
+            All my matches
+          </Link>
+        </div>
+        {tasks.length === 0 ? (
+          <p className="card muted">You&apos;re all caught up.</p>
+        ) : (
+          <ul className="grid gap-3 md:grid-cols-2">
+            {tasks.map((task) => (
+              <li key={task.id} className="min-w-0">
+                <Link
+                  href={`/matches/${task.id}`}
+                  className="card flex h-full items-center gap-3 p-4 transition hover:border-zinc-400 dark:hover:border-zinc-600"
+                >
+                  <TeamLogo
+                    name={task.rival?.name ?? "?"}
+                    path={task.rival?.logo_path}
+                    size={40}
+                  />
+                  <span className="flex min-w-0 flex-1 flex-col gap-1">
+                    <span className="truncate font-semibold">
+                      vs {task.rival?.name}
+                    </span>
+                    <span className="text-sm text-amber-700 dark:text-amber-300">
+                      {task.mustAnswer
+                        ? "The other captain picked a time"
+                        : "Mark your availability"}
+                    </span>
+                    <span className="muted">
+                      Due <LocalTime value={task.round.deadline} />
+                    </span>
+                  </span>
+                  <span aria-hidden className="text-zinc-400">
+                    →
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      {currentRound && roundMatches.length > 0 && (
+        <section className="card flex flex-col gap-3">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+            <h2 className="section-title">{currentRound.name}</h2>
+            <p className="muted">
+              Deadline: <LocalTime value={currentRound.deadline} />
+            </p>
+          </div>
+          <div
+            aria-hidden
+            className="h-2 overflow-hidden rounded-full bg-zinc-200 dark:bg-zinc-800"
+          >
+            <div
+              className="h-full rounded-full bg-primary"
+              style={{
+                width: `${(scheduledCount / roundMatches.length) * 100}%`,
+              }}
+            />
+          </div>
+          <p className="muted">
+            {scheduledCount} of {roundMatches.length} matches scheduled
+          </p>
+        </section>
       )}
 
-      {rounds?.map((round) => {
-        const roundMatches =
-          matches?.filter((match) => match.round_id === round.id) ?? [];
-        if (roundMatches.length === 0) return null;
-
-        return (
-          <section key={round.id} className="flex flex-col gap-3">
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-              <h2 className="section-title">{round.name}</h2>
-              <span className="badge bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">
-                Schedule before <LocalTime value={round.deadline} />
-              </span>
-              <Link
-                href={`/rounds/${round.id}/export`}
-                className="ml-auto muted hover:underline"
-              >
-                Export image
-              </Link>
-            </div>
-            <div className="grid gap-3 sm:grid-cols-2">
-              {roundMatches.map((match) => {
-                const rival = teamById.get(
-                  match.home_team_id === teamId
-                    ? match.away_team_id
-                    : match.home_team_id,
-                );
-                const isMarked = markedIds.has(match.id);
-
-                return (
-                  <Link
-                    key={match.id}
-                    href={`/matches/${match.id}`}
-                    className="card flex flex-col gap-3 transition hover:border-zinc-400 dark:hover:border-zinc-600"
-                  >
-                    <p className="flex items-center gap-2.5 text-lg font-semibold">
-                      <span className="text-zinc-400">vs</span>
-                      <TeamLogo
-                        name={rival?.name ?? ""}
-                        path={rival?.logo_path}
-                        size={32}
-                      />
-                      {rival?.name}
-                      <span aria-hidden className="ml-auto text-zinc-400">
-                        →
-                      </span>
-                    </p>
-                    <div className="flex flex-wrap items-center gap-2">
-                      <MatchStatus match={match} round={round} />
-                      {!match.scheduled_at && (
-                        <span
-                          className={`badge ${
-                            isMarked
-                              ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-200"
-                              : "bg-amber-50 text-amber-700 dark:bg-amber-950 dark:text-amber-300"
-                          }`}
-                        >
-                          {isMarked
-                            ? "✓ You've marked your availability"
-                            : "Your availability is missing"}
-                        </span>
-                      )}
-                    </div>
-                  </Link>
-                );
-              })}
-            </div>
-          </section>
-        );
-      })}
+      <section className="flex flex-col gap-3">
+        <div className="flex items-baseline justify-between gap-3">
+          <h2 className="section-title">Coming up in the league</h2>
+          <Link
+            href="/league-schedule"
+            className="shrink-0 muted hover:underline"
+          >
+            See all
+          </Link>
+        </div>
+        {upcoming.length === 0 ? (
+          <p className="card muted">No matches scheduled yet.</p>
+        ) : (
+          <ul className="card divide-y divide-zinc-200 py-1 dark:divide-zinc-800">
+            {upcoming.slice(0, 5).map((match) => (
+              <li key={match.id}>
+                <Link
+                  href={`/matches/${match.id}`}
+                  className="flex flex-col gap-1 py-3 hover:underline sm:flex-row sm:items-center sm:justify-between sm:gap-4"
+                >
+                  <span className="min-w-0 font-medium break-words">
+                    {teamById.get(match.home_team_id)?.name}
+                    <span className="mx-2 text-sm text-zinc-400">vs</span>
+                    {teamById.get(match.away_team_id)?.name}
+                  </span>
+                  <span className="shrink-0 muted">
+                    <LocalTime value={match.scheduled_at} />
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
     </div>
   );
 }

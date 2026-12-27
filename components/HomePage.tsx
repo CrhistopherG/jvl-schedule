@@ -32,7 +32,7 @@ export default function HomePage({ error }: { error: boolean }) {
           Schedule your matches without chasing anyone
         </h1>
         <p className="text-lg text-pretty text-zinc-600 dark:text-zinc-400">
-          Each player marks when they can play and JVL <span className="ms-1 text-primary">Schedule</span> suggests the best
+          Each player marks when they can play and JVL <span className="text-primary">Schedule</span> suggests the best
           time for both teams.
         </p>
         <LoginButton large />
