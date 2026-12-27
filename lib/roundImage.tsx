@@ -31,9 +31,26 @@ async function loadTeamLogo(path: string | null) {
   }
 }
 
-function Team({ name, logo }: { name: string; logo?: string | null }) {
+function Team({
+  name,
+  logo,
+  logoOnRight = false,
+}: {
+  name: string;
+  logo?: string | null;
+  logoOnRight?: boolean;
+}) {
   return (
-    <div style={{ display: "flex", alignItems: "center", gap: 12, width: 230 }}>
+    <div
+      style={{
+        display: "flex",
+        flexDirection: logoOnRight ? "row-reverse" : "row",
+        alignItems: "center",
+        gap: 12,
+        minWidth: 0,
+        flexShrink: 1,
+      }}
+    >
       {logo ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img
@@ -41,7 +58,11 @@ function Team({ name, logo }: { name: string; logo?: string | null }) {
           alt=""
           width={48}
           height={48}
-          style={{ borderRadius: 48, backgroundColor: "#27272a" }}
+          style={{
+            flexShrink: 0,
+            borderRadius: 48,
+            backgroundColor: "#27272a",
+          }}
         />
       ) : (
         <div
@@ -49,6 +70,7 @@ function Team({ name, logo }: { name: string; logo?: string | null }) {
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
+            flexShrink: 0,
             width: 48,
             height: 48,
             borderRadius: 48,
@@ -61,7 +83,9 @@ function Team({ name, logo }: { name: string; logo?: string | null }) {
       )}
       <div
         style={{
-          maxWidth: 170,
+          minWidth: 0,
+          maxWidth: 230,
+          flexShrink: 1,
           fontSize: 22,
           overflow: "hidden",
           whiteSpace: "nowrap",
@@ -206,12 +230,15 @@ export async function renderRoundImage({
                 style={{
                   display: "flex",
                   alignItems: "center",
-                  justifyContent: "space-between",
+                  justifyContent: "center",
+                  gap: 16,
                 }}
               >
                 <Team name={home?.name ?? "?"} logo={home?.logo} />
-                <div style={{ fontSize: 16, color: "#71717a" }}>VS</div>
-                <Team name={away?.name ?? "?"} logo={away?.logo} />
+                <div style={{ flexShrink: 0, fontSize: 16, color: "#71717a" }}>
+                  VS
+                </div>
+                <Team name={away?.name ?? "?"} logo={away?.logo} logoOnRight />
               </div>
               <div style={{ display: "flex", justifyContent: "center" }}>
                 <div
