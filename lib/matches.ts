@@ -22,6 +22,8 @@ export const ROUND_COLUMNS = "id, name, starts_at, ends_at, deadline";
 export const MATCH_COLUMNS =
   "id, round_id, home_team_id, away_team_id, pick_home, pick_away, scheduled_at";
 
+export const MATCH_LENGTH = 45 * 60 * 1000;
+
 export function matchState(match: Match, round: Round) {
   if (match.scheduled_at) return "scheduled";
   if (Date.now() > new Date(round.deadline).getTime()) return "expired";

@@ -119,7 +119,13 @@ export default async function MatchPage({
     <div className="flex flex-col gap-8">
       <div className="flex flex-col gap-4">
         <Link
-          href={isPlayer ? "/" : `/admin/rounds/${round.id}`}
+          href={
+            isPlayer
+              ? "/matches"
+              : isAdmin
+                ? `/admin/rounds/${round.id}`
+                : "/league-schedule"
+          }
           className="muted"
         >
           ← {round.name}
@@ -142,7 +148,7 @@ export default async function MatchPage({
               </span>
             </span>
           </h1>
-          <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 border-t border-zinc-100 pt-4 muted dark:border-zinc-800">
+          <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 border-t border-zinc-100 pt-4 text-center muted dark:border-zinc-800">
             <MatchStatus match={match} round={round} />
             <span>
               Window: <LocalTime value={round.starts_at} /> –{" "}

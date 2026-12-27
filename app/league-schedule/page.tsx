@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import GamesCalendar, { type Game } from "@/components/GamesCalendar";
 import {
   MATCH_COLUMNS,
+  MATCH_LENGTH,
   ROUND_COLUMNS,
   currentTime,
   matchState,
@@ -10,10 +11,7 @@ import {
 } from "@/lib/matches";
 import { createClient } from "@/lib/supabase/server";
 
-// Un partido sigue en "Upcoming" durante su primera hora
-const MATCH_LENGTH = 60 * 60 * 1000;
-
-export default async function GamesPage() {
+export default async function LeagueSchedulePage() {
   const supabase = await createClient();
   const { data: auth } = await supabase.auth.getClaims();
   if (!auth) redirect("/");
@@ -63,7 +61,7 @@ export default async function GamesPage() {
   return (
     <div className="flex flex-col gap-8">
       <div className="flex flex-col gap-1">
-        <h1 className="page-title">Games</h1>
+        <h1 className="page-title">League Schedule</h1>
         <p className="muted">All the matches in the league.</p>
       </div>
       <GamesCalendar games={games} rounds={rounds} teams={teams} />
