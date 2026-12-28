@@ -44,7 +44,7 @@ export default function SchedulePanel({
       {rivalPick && (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm dark:border-amber-800 dark:bg-amber-950">
           <p>
-            The captain of <b>{isHome ? awayName : homeName}</b> proposed{" "}
+            <b>{isHome ? awayName : homeName}</b> proposed{" "}
             <b>
               <LocalTime value={rivalPick} />
             </b>
@@ -63,11 +63,11 @@ export default function SchedulePanel({
       {myPick && (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-zinc-200 bg-zinc-50 p-4 text-sm dark:border-zinc-800 dark:bg-zinc-950">
           <p>
-            You proposed{" "}
+            Your team proposed{" "}
             <b>
               <LocalTime value={myPick} />
             </b>
-            . Waiting for the other captain.
+            . Waiting for the other team.
           </p>
           <button
             type="button"
@@ -134,7 +134,7 @@ export default function SchedulePanel({
       </p>
       {mySide && (
         <p className="text-xs text-zinc-500">
-          The match is scheduled when both captains accept the same time.
+          The match is scheduled when both teams accept the same time.
         </p>
       )}
     </div>
