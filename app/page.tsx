@@ -36,6 +36,14 @@ function NextMatchTeam({ team }: { team?: Team }) {
     </span>
   );
 }
+function LeagueTeam({ team }: { team?: Team }) {
+  return (
+    <span className="flex min-w-0 items-center gap-2">
+      <TeamLogo name={team?.name ?? "?"} path={team?.logo_path} size={32} />
+      <span className="min-w-0 break-words">{team?.name}</span>
+    </span>
+  );
+}
 
 export default async function Home({ searchParams }: PageProps<"/">) {
   const { error } = await searchParams;
@@ -131,7 +139,6 @@ export default async function Home({ searchParams }: PageProps<"/">) {
     })
     .sort((a, b) => toTime(a.round.deadline) - toTime(b.round.deadline));
 
-  // La ronda abierta que cierra primero
   const currentRound = rounds.find((round) => toTime(round.deadline) >= now);
   const roundMatches = matches.filter(
     (match) => match.round_id === currentRound?.id,
@@ -277,12 +284,14 @@ export default async function Home({ searchParams }: PageProps<"/">) {
               <li key={match.id}>
                 <Link
                   href={`/matches/${match.id}`}
-                  className="flex flex-col gap-1 py-3 hover:underline sm:flex-row sm:items-center sm:justify-between sm:gap-4"
+                  className="flex flex-col gap-2 py-3 hover:underline sm:flex-row sm:items-center sm:justify-between sm:gap-4"
                 >
-                  <span className="min-w-0 font-medium break-words">
-                    {teamById.get(match.home_team_id)?.name}
-                    <span className="mx-2 text-sm text-zinc-400">vs</span>
-                    {teamById.get(match.away_team_id)?.name}
+                  <span className="flex min-w-0 flex-col gap-2 font-medium sm:flex-row sm:items-center sm:gap-2.5">
+                    <LeagueTeam team={teamById.get(match.home_team_id)} />
+                    <span className="hidden text-sm text-zinc-400 sm:inline">
+                      vs
+                    </span>
+                    <LeagueTeam team={teamById.get(match.away_team_id)} />
                   </span>
                   <span className="shrink-0 muted">
                     <LocalTime value={match.scheduled_at} />
