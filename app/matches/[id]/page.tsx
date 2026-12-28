@@ -19,11 +19,13 @@ import {
   type Match,
   type Round,
 } from "@/lib/matches";
-import { getStaffGames, isStaffOpen } from "@/lib/staff";
+import { canRecordScore, getStaffGames, isStaffOpen } from "@/lib/staff";
 import { createClient } from "@/lib/supabase/server";
 import { canSchedule, getPlayers } from "@/lib/teams";
 import MatchResult from "@/components/MatchResult";
 import ResultForm from "@/components/ResultForm";
+import FeaturedMatch from "@/components/FeaturedMatch";
+import StreamLinks from "@/components/StreamLinks";
 
 type Availability = { profile_id: string; slots: string[] };
 
@@ -73,6 +75,11 @@ export default async function MatchPage({
 
   const now = await currentTime();
   const staffGame = staffData?.games.find((game) => game.match.id === id);
+  const canRecord =
+    isAdmin ||
+    (staffData &&
+      staffGame &&
+      canRecordScore(staffGame, staffData.viewer, now));
   const isPlayer = [...homePlayers, ...awayPlayers].some(
     (player) => player.id === userId,
   );
@@ -158,6 +165,11 @@ export default async function MatchPage({
           </h1>
           <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 border-t border-zinc-100 pt-4 text-center muted dark:border-zinc-800">
             <MatchStatus match={match} round={round} />
+            <FeaturedMatch
+              matchId={match.id}
+              isFeatured={match.is_featured}
+              canEdit={Boolean(isAdmin || staffData?.viewer.is_official)}
+            />
             <span>
               Window: <LocalTime value={round.starts_at} /> –{" "}
               <LocalTime value={round.ends_at} />
@@ -177,7 +189,7 @@ export default async function MatchPage({
           playedAt={match.scheduled_at}
         />
       )}
-      {isAdmin && (
+      {canRecord && (
         <ResultForm
           matchId={match.id}
           homeName={home.name}
@@ -199,6 +211,13 @@ export default async function MatchPage({
             <LocalTime value={match.scheduled_at} />
           </p>
         </section>
+      )}
+
+      {staffGame && (
+        <StreamLinks
+          staff={staffGame.staff}
+          isFinished={match.result !== null}
+        />
       )}
 
       {staffData && staffGame && (

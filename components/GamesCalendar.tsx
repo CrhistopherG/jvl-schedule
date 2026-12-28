@@ -7,6 +7,7 @@ import TeamLogo from "@/components/TeamLogo";
 import type { Round } from "@/lib/matches";
 import { resultLabel, scoreMatch, type Result } from "@/lib/results";
 import { useMounted } from "@/lib/useMounted";
+import FeaturedStar from "@/components/FeaturedStar";
 
 type Team = { id: string; name: string; logo_path: string | null };
 
@@ -17,6 +18,7 @@ export type Game = {
   away: Team;
   scheduledAt: string | null;
   result: Result | null;
+  isFeatured: boolean;
   state: "final" | "scheduled" | "played" | "proposed" | "pending" | "expired";
 };
 
@@ -99,6 +101,12 @@ function ResultCard({ game, result }: { game: Game; result: Result }) {
       >
         <span className="flex items-center justify-between gap-3">
           <span className="truncate muted">
+            {game.isFeatured && (
+              <>
+                <FeaturedStar />
+                {" · "}
+              </>
+            )}
             {game.scheduledAt && (
               <>
                 <time dateTime={game.scheduledAt}>
@@ -156,6 +164,7 @@ function GameCard({ game }: { game: Game }) {
           <TeamName team={game.away} />
         </span>
         <span className="flex shrink-0 flex-col items-end gap-1 text-right">
+          {game.isFeatured && <FeaturedStar />}
           {game.scheduledAt && (
             <>
               <time dateTime={game.scheduledAt} className="font-semibold">

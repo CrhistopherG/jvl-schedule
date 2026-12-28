@@ -18,12 +18,14 @@ export type Match = {
   pick_home: string | null;
   pick_away: string | null;
   scheduled_at: string | null;
+  is_featured: boolean;
   result: Result | null;
 };
 
-export const ROUND_COLUMNS = "id, season_id, name, starts_at, ends_at, deadline";
+export const ROUND_COLUMNS =
+  "id, season_id, name, starts_at, ends_at, deadline";
 export const MATCH_COLUMNS =
-  "id, round_id, home_team_id, away_team_id, pick_home, pick_away, scheduled_at, result:match_results(home_points, away_points, forfeit)";
+  "id, round_id, home_team_id, away_team_id, pick_home, pick_away, scheduled_at, is_featured, result:match_results(home_points, away_points, forfeit)";
 
 export const MATCH_LENGTH = 45 * 60 * 1000;
 

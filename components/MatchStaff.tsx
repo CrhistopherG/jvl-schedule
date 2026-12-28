@@ -1,5 +1,6 @@
 import { joinMatch, leaveMatch } from "@/app/staff/actions";
 import ActionForm from "@/components/ActionForm";
+import StreamForm from "@/components/StreamForm";
 import {
   STAFF_LIMIT,
   type StaffGame,
@@ -51,33 +52,44 @@ export default function MatchStaff({
               {people.map((person) => {
                 const isMe = person.id === viewer.id;
                 return (
-                  <div
-                    key={person.id}
-                    className="flex items-center justify-between gap-3"
-                  >
-                    <span className="min-w-0 truncate text-sm">
-                      {person.name}
-                      {isMe && " (you)"}
-                    </span>
-                    {(viewer.is_admin || (isMe && isOpen)) && (
-                      <ActionForm
-                        action={leaveMatch}
-                        confirm={
-                          isMe
-                            ? "Leave this match?"
-                            : `Remove ${person.name} from this match?`
-                        }
-                      >
-                        <input type="hidden" name="match_id" value={match.id} />
-                        <input
-                          type="hidden"
-                          name="profile_id"
-                          value={person.id}
-                        />
-                        <button className="cursor-pointer text-sm font-medium text-red-700 hover:underline dark:text-red-400">
-                          {isMe ? "Leave" : "Remove"}
-                        </button>
-                      </ActionForm>
+                  <div key={person.id} className="flex flex-col gap-2">
+                    <div className="flex items-center justify-between gap-3">
+                      <span className="min-w-0 truncate text-sm">
+                        {person.name}
+                        {isMe && " (you)"}
+                      </span>
+                      {(viewer.is_admin || (isMe && isOpen)) && (
+                        <ActionForm
+                          action={leaveMatch}
+                          confirm={
+                            isMe
+                              ? "Leave this match?"
+                              : `Remove ${person.name} from this match?`
+                          }
+                        >
+                          <input
+                            type="hidden"
+                            name="match_id"
+                            value={match.id}
+                          />
+                          <input
+                            type="hidden"
+                            name="profile_id"
+                            value={person.id}
+                          />
+                          <button className="cursor-pointer text-sm font-medium text-red-700 hover:underline dark:text-red-400">
+                            {isMe ? "Leave" : "Remove"}
+                          </button>
+                        </ActionForm>
+                      )}
+                    </div>
+                    {role === "media" && (
+                      <StreamForm
+                        matchId={match.id}
+                        person={person}
+                        isMe={isMe}
+                        isAdmin={viewer.is_admin}
+                      />
                     )}
                   </div>
                 );

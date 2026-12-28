@@ -70,6 +70,7 @@ export default async function LeagueSchedulePage({
       away,
       scheduledAt: match.scheduled_at,
       result: match.result,
+      isFeatured: match.is_featured,
       state: isPlayed ? "played" : matchState(match, round),
     };
   });

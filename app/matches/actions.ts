@@ -52,6 +52,9 @@ async function callResult(
   if (error?.message.includes("not_allowed")) {
     return "You can't change the result of this match.";
   }
+  if (error?.message.includes("result_exists")) {
+    return "This match already has a result. Ask an admin to correct it.";
+  }
   if (error?.message.includes("match_not_started")) {
     return "This match hasn't started yet.";
   }

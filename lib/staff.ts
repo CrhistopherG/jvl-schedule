@@ -5,7 +5,12 @@ export type StaffRole = "official" | "media";
 
 export const STAFF_LIMIT = 2;
 
-export type StaffMember = { id: string; name: string; role: StaffRole };
+export type StaffMember = {
+  id: string;
+  name: string;
+  role: StaffRole;
+  streamUrl: string | null;
+};
 
 export type StaffViewer = {
   id: string;
@@ -29,6 +34,22 @@ const startOf = (match: Match) => new Date(match.scheduled_at ?? 0).getTime();
 
 export function isStaffOpen(match: Match, now: number) {
   return !match.result && match.scheduled_at !== null && startOf(match) > now;
+}
+
+export function canRecordScore(
+  game: StaffGame,
+  viewer: StaffViewer,
+  now: number,
+) {
+  return (
+    viewer.is_official &&
+    !game.isOwnTeam &&
+    !game.match.result &&
+    startOf(game.match) <= now &&
+    game.staff.some(
+      (person) => person.id === viewer.id && person.role === "official",
+    )
+  );
 }
 
 export async function getStaffGames(userId: string) {
@@ -60,10 +81,15 @@ export async function getStaffGames(userId: string) {
       .overrideTypes<Team[], { merge: false }>(),
     supabase
       .from("match_staff")
-      .select("match_id, profile_id, role")
+      .select("match_id, profile_id, role, stream_url")
       .order("created_at")
       .overrideTypes<
-        { match_id: string; profile_id: string; role: StaffRole }[],
+        {
+          match_id: string;
+          profile_id: string;
+          role: StaffRole;
+          stream_url: string | null;
+        }[],
         { merge: false }
       >(),
   ]);
@@ -98,6 +124,7 @@ export async function getStaffGames(userId: string) {
           id: row.profile_id,
           name: nameById.get(row.profile_id) ?? "Unknown",
           role: row.role,
+          streamUrl: row.stream_url,
         })),
       isOwnTeam: member?.team_id === home.id || member?.team_id === away.id,
       overlaps: [],

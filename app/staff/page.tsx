@@ -1,10 +1,16 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import FeaturedMatch from "@/components/FeaturedMatch";
 import LocalTime from "@/components/LocalTime";
 import MatchStaff from "@/components/MatchStaff";
 import TeamLogo from "@/components/TeamLogo";
 import { currentTime } from "@/lib/matches";
-import { getStaffGames, isStaffOpen, type StaffGame } from "@/lib/staff";
+import {
+  canRecordScore,
+  getStaffGames,
+  isStaffOpen,
+  type StaffGame,
+} from "@/lib/staff";
 import { createClient } from "@/lib/supabase/server";
 
 export default async function StaffPage() {
@@ -30,7 +36,7 @@ export default async function StaffPage() {
     {
       title: "Your matches",
       empty: "You haven't signed up for any match.",
-      games: upcoming.filter(isMine),
+      games: data.games.filter((game) => isMine(game) && !game.match.result),
     },
     {
       title: "Other upcoming matches",
@@ -96,8 +102,25 @@ export default async function StaffPage() {
                     </span>
                   ))}
                 </Link>
+                <FeaturedMatch
+                  matchId={game.match.id}
+                  isFeatured={game.match.is_featured}
+                  canEdit={viewer.is_admin || viewer.is_official}
+                />
+                {canRecordScore(game, viewer, now) && (
+                  <Link
+                    href={`/matches/${game.match.id}`}
+                    className="btn self-start"
+                  >
+                    Enter the score
+                  </Link>
+                )}
                 <div className="border-t border-zinc-100 pt-4 dark:border-zinc-800">
-                  <MatchStaff game={game} viewer={viewer} isOpen />
+                  <MatchStaff
+                    game={game}
+                    viewer={viewer}
+                    isOpen={isStaffOpen(game.match, now)}
+                  />
                 </div>
               </li>
             ))}
