@@ -20,6 +20,8 @@ import {
 } from "@/lib/matches";
 import { createClient } from "@/lib/supabase/server";
 import { getPlayers } from "@/lib/teams";
+import MatchResult from "@/components/MatchResult";
+import ResultForm from "@/components/ResultForm";
 
 type Availability = { profile_id: string; slots: string[] };
 
