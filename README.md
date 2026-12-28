@@ -34,9 +34,9 @@ JVL Schedule is a web app for a [Just Volleyball](https://store.steampowered.com
 
 ### Standings
 
-- [ ] Table with matches, wins, losses, sets, difference and points
-- [ ] Break ties by the point difference of each team's last match
-- [ ] Qualified, play-in and eliminated cutoffs editable by admins
+- [x] Table with matches, wins, losses, sets, difference and points
+- [x] Break ties by the point difference of each team's last match
+- [x] Qualified, play-in and eliminated cutoffs editable by admins
 - [ ] Add the results of the rounds played before the app
 
 ### Officials and media

@@ -41,6 +41,7 @@ export default async function Header() {
           <nav className="order-last flex w-full justify-between gap-x-2 overflow-x-auto py-1 whitespace-nowrap sm:order-none sm:w-auto sm:gap-x-4">
             {profile?.is_admin && <NavLink href="/admin">Admin</NavLink>}
             <NavLink href="/league-schedule">League Schedule</NavLink>
+            <NavLink href="/standings">Standings</NavLink>
             <NavLink href="/matches">Matches</NavLink>
             <NavLink href="/team">Team</NavLink>
           </nav>
