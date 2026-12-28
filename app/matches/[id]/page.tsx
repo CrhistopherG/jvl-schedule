@@ -19,7 +19,7 @@ import {
   type Round,
 } from "@/lib/matches";
 import { createClient } from "@/lib/supabase/server";
-import { getPlayers } from "@/lib/teams";
+import { canSchedule, getPlayers } from "@/lib/teams";
 
 type Availability = { profile_id: string; slots: string[] };
 
@@ -102,11 +102,11 @@ export default async function MatchPage({
   const valid = findValidSlots(players, now).filter(({ slot }) =>
     validSlots.has(slot),
   );
-  const isCaptain = (team: typeof homePlayers) =>
-    team.some((player) => player.isCaptain && player.id === userId);
-  const mySide = isCaptain(homePlayers)
+  const isScheduler = (team: typeof homePlayers) =>
+    team.some((player) => player.id === userId && canSchedule(player.role));
+  const mySide = isScheduler(homePlayers)
     ? "home"
-    : isCaptain(awayPlayers)
+    : isScheduler(awayPlayers)
       ? "away"
       : null;
 

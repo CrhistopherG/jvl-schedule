@@ -12,17 +12,48 @@ JVL Schedule is a web app for a [Just Volleyball](https://store.steampowered.com
 
 ## Roadmap
 
+### Done
+
 - [x] Discord login
 - [x] Editable in-game display name
-- [X] Teams and invite links
+- [x] Teams and invite links
 - [x] Rounds and matches managed by admins
 - [x] Availability grid in each player's local time
 - [x] Suggested match times and captain approval
 - [x] Export a round as an image
 - [x] League calendar with filters by round and team
-- [ ] Match results: record the final score of each match
-- [ ] Standings: wins, losses and sets for each team
-- [ ] Match results: record every player performance of each match
+- [x] Home page with the next match and pending tasks
+- [x] Vice Captain and Court Captain roles that can propose and accept times
+
+### Match results
+
+- [ ] Record the score of each set
+- [ ] Forfeits and double forfeits
+- [ ] League points calculated from each result
+- [ ] Show results in the exported round image
+
+### Standings
+
+- [ ] Table with matches, wins, losses, sets, difference and points
+- [ ] Break ties by the point difference of each team's last match
+- [ ] Qualified, play-in and eliminated cutoffs editable by admins
+- [ ] Add the results of the rounds played before the app
+
+### Officials and media
+
+- [ ] Official and media roles assigned by admins
+- [ ] Sign up for matches, with up to 2 officials and 2 media per match
+- [ ] Prevent players from officiating their own team's matches
+- [ ] Warn about overlapping matches when signing up
+- [ ] Let officials record the score of their matches
+- [ ] Stream links added by media
+- [ ] Featured matches chosen by admins and officials
+
+### Ideas for later
+
+- [ ] Propose up to 3 times per match
+- [ ] Player statistics for each match
+- [ ] Tournament with draft system including rated players
 
 ## Tech stack
 

@@ -87,3 +87,16 @@ export async function removeLogo(teamId: string) {
   revalidatePath("/", "layout");
   return "Logo removed.";
 }
+
+export async function setTeamRole(_prev: string, formData: FormData) {
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("set_team_role", {
+    target_team: String(formData.get("team_id") ?? ""),
+    target_player: String(formData.get("profile_id") ?? ""),
+    new_role: String(formData.get("role") ?? ""),
+  });
+  if (error) return "Could not change the role. Try again.";
+
+  revalidatePath("/", "layout");
+  return "";
+}

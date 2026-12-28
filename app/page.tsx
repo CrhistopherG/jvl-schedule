@@ -12,6 +12,7 @@ import {
   type Round,
 } from "@/lib/matches";
 import { createClient } from "@/lib/supabase/server";
+import { canSchedule } from "@/lib/teams";
 
 type Team = { id: string; name: string; logo_path: string | null };
 
@@ -87,7 +88,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
 
   const now = await currentTime();
   const teamId = membership.team_id;
-  const isCaptain = membership.role === "captain";
+  const isScheduler = canSchedule(membership.role);
   const teamById = new Map<string, Team>(teams.map((team) => [team.id, team]));
   const roundById = new Map(rounds.map((round) => [round.id, round]));
   const markedIds = new Set(marked as string[] | null);
@@ -129,7 +130,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
       const myPick = isHome ? match.pick_home : match.pick_away;
       const rivalPick = isHome ? match.pick_away : match.pick_home;
       const mustAnswer =
-        isCaptain &&
+        isScheduler &&
         rivalPick !== null &&
         rivalPick !== myPick &&
         toTime(rivalPick) > now;
@@ -224,7 +225,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
                     </span>
                     <span className="text-sm text-amber-700 dark:text-amber-300">
                       {task.mustAnswer
-                        ? "The other captain picked a time"
+                        ? "The other team picked a time"
                         : "Mark your availability"}
                     </span>
                     <span className="muted">

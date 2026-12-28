@@ -57,6 +57,7 @@ export default async function TeamPage() {
       )}
       {code && <InviteLink teamId={teamId} code={code} />}
       <PlayerList
+        teamId={teamId}
         players={players}
         userId={userId}
         canManage={Boolean(canManage)}
