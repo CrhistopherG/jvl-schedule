@@ -124,7 +124,7 @@ export default function AvailabilityGrid({
     }
 
     return (
-      <div className="max-h-[60vh] overflow-auto rounded-xl border border-zinc-200 lg:max-h-none dark:border-zinc-800">
+      <div className="max-h-[60vh] overflow-auto rounded-xl border border-zinc-200 [scrollbar-width:thin] lg:max-h-none dark:border-zinc-800">
         <div
           className="grid text-[11px] select-none"
           style={{
@@ -185,7 +185,7 @@ export default function AvailabilityGrid({
                       key={day}
                       data-slot={editing ? slot : undefined}
                       title={formatLocal(slot, "full")}
-                      className={`h-6 cursor-pointer border-l border-l-zinc-200 text-center leading-6 lg:h-4 lg:leading-4 dark:border-l-zinc-800 ${line} ${cellColor(slot, editing)} ${
+                      className={`h-6 cursor-pointer overflow-hidden border-l border-l-zinc-200 text-center leading-6 lg:h-4 lg:leading-4 dark:border-l-zinc-800 ${line} ${cellColor(slot, editing)} ${
                         editing ? "touch-none" : ""
                       } ${
                         !editing && focus === slot

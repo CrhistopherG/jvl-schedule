@@ -32,7 +32,7 @@ JVL Schedule is a web app for a [Just Volleyball](https://store.steampowered.com
 - [x] Forfeits and double forfeits
 - [x] League points calculated from each result
 - [x] Set scores and winner in the league calendar
-- [ ] Show results in the exported round image
+- [x] Show results in the exported round image
 
 ### Standings
 
@@ -67,12 +67,12 @@ JVL Schedule is a web app for a [Just Volleyball](https://store.steampowered.com
 
 ## Tech stack
 
-| Tool | Used for |
-| --- | --- |
-| [Next.js](https://nextjs.org) (App Router) | Pages and server logic |
-| [TypeScript](https://www.typescriptlang.org) | Type safety |
-| [Tailwind CSS](https://tailwindcss.com) | Styles |
-| [Supabase](https://supabase.com) | PostgreSQL database and authentication |
+| Tool                                         | Used for                               |
+| -------------------------------------------- | -------------------------------------- |
+| [Next.js](https://nextjs.org) (App Router)   | Pages and server logic                 |
+| [TypeScript](https://www.typescriptlang.org) | Type safety                            |
+| [Tailwind CSS](https://tailwindcss.com)      | Styles                                 |
+| [Supabase](https://supabase.com)             | PostgreSQL database and authentication |
 
 ## Getting started
 

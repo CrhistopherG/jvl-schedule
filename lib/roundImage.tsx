@@ -3,22 +3,25 @@ import { join } from "node:path";
 import { ImageResponse } from "next/og";
 import { logoUrl, teamInitials } from "@/lib/logos";
 import type { Match, Round } from "@/lib/matches";
+import { scoreMatch, type Result } from "@/lib/results";
 
 export type ImageTeam = { id: string; name: string; logo_path: string | null };
 
 const CARD_HEIGHT = 112;
 const GAP = 16;
+const WIN_COLOR = "#6ee7b7";
+const LOSS_COLOR = "#a1a1aa";
 
 const STATUS_COLORS = {
   scheduled: { backgroundColor: "#064e3b", color: "#6ee7b7" },
   expired: { backgroundColor: "#450a0a", color: "#fca5a5" },
   pending: { backgroundColor: "#27272a", color: "#d4d4d8" },
+  finished: { backgroundColor: "#f4f4f5", color: "#18181b" },
 };
 
 const toDataUrl = (png: Buffer) =>
   `data:image/png;base64,${png.toString("base64")}`;
 
-// Descarga el logo; si falla, la imagen usará las iniciales
 async function loadTeamLogo(path: string | null) {
   const url = logoUrl(path);
   if (!url) return null;
@@ -35,10 +38,12 @@ function Team({
   name,
   logo,
   logoOnRight = false,
+  color = "#f4f4f5",
 }: {
   name: string;
   logo?: string | null;
   logoOnRight?: boolean;
+  color?: string;
 }) {
   return (
     <div
@@ -87,6 +92,7 @@ function Team({
           maxWidth: 230,
           flexShrink: 1,
           fontSize: 22,
+          color,
           overflow: "hidden",
           whiteSpace: "nowrap",
           textOverflow: "ellipsis",
@@ -94,6 +100,27 @@ function Team({
       >
         {name}
       </div>
+    </div>
+  );
+}
+
+function SetScores({ result }: { result: Result }) {
+  return (
+    <div style={{ display: "flex", gap: 14, fontSize: 17 }}>
+      {result.home_points.map((home, index) => {
+        const away = result.away_points[index];
+        return (
+          <div key={index} style={{ display: "flex", gap: 4 }}>
+            <span style={{ color: home > away ? WIN_COLOR : LOSS_COLOR }}>
+              {home}
+            </span>
+            <span style={{ color: "#71717a" }}>–</span>
+            <span style={{ color: away > home ? WIN_COLOR : LOSS_COLOR }}>
+              {away}
+            </span>
+          </div>
+        );
+      })}
     </div>
   );
 }
@@ -127,7 +154,6 @@ export async function renderRoundImage({
   );
   const isExpired = now > new Date(round.deadline).getTime();
 
-  // Primero los partidos agendados, del más próximo al más lejano
   const sorted = [...matches].sort((a, b) =>
     (a.scheduled_at ?? "9999").localeCompare(b.scheduled_at ?? "9999"),
   );
@@ -204,11 +230,28 @@ export async function renderRoundImage({
         {sorted.map((match) => {
           const home = teamById.get(match.home_team_id);
           const away = teamById.get(match.away_team_id);
-          const status = match.scheduled_at
-            ? "scheduled"
-            : isExpired
-              ? "expired"
-              : "pending";
+          const { result } = match;
+          const score = result && scoreMatch(result);
+          const teamColor = (side: "home" | "away") =>
+            !score ? undefined : score.winner === side ? WIN_COLOR : LOSS_COLOR;
+          const status = result
+            ? "finished"
+            : match.scheduled_at
+              ? "scheduled"
+              : isExpired
+                ? "expired"
+                : "pending";
+          const label = result
+            ? result.forfeit === "both"
+              ? "Double forfeit"
+              : result.forfeit
+                ? "Forfeit"
+                : "Final"
+            : match.scheduled_at
+              ? formatTime(match.scheduled_at)
+              : isExpired
+                ? "Not agreed"
+                : "Pending";
 
           return (
             <div
@@ -234,13 +277,37 @@ export async function renderRoundImage({
                   gap: 16,
                 }}
               >
-                <Team name={home?.name ?? "?"} logo={home?.logo} />
-                <div style={{ flexShrink: 0, fontSize: 16, color: "#71717a" }}>
-                  VS
-                </div>
-                <Team name={away?.name ?? "?"} logo={away?.logo} logoOnRight />
+                <Team
+                  name={home?.name ?? "?"}
+                  logo={home?.logo}
+                  color={teamColor("home")}
+                />
+                {score?.winner ? (
+                  <div style={{ display: "flex", flexShrink: 0, fontSize: 28 }}>
+                    {`${score.sets.home}–${score.sets.away}`}
+                  </div>
+                ) : (
+                  <div
+                    style={{ flexShrink: 0, fontSize: 16, color: "#71717a" }}
+                  >
+                    VS
+                  </div>
+                )}
+                <Team
+                  name={away?.name ?? "?"}
+                  logo={away?.logo}
+                  color={teamColor("away")}
+                  logoOnRight
+                />
               </div>
-              <div style={{ display: "flex", justifyContent: "center" }}>
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  gap: 14,
+                }}
+              >
                 <div
                   style={{
                     padding: "3px 12px",
@@ -249,12 +316,11 @@ export async function renderRoundImage({
                     ...STATUS_COLORS[status],
                   }}
                 >
-                  {match.scheduled_at
-                    ? formatTime(match.scheduled_at)
-                    : isExpired
-                      ? "Not agreed"
-                      : "Pending"}
+                  {label}
                 </div>
+                {result && result.home_points.length > 0 && (
+                  <SetScores result={result} />
+                )}
               </div>
             </div>
           );

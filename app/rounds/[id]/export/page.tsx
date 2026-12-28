@@ -28,8 +28,8 @@ export default async function ExportPage({
         </Link>
         <h1 className="page-title">Export image</h1>
         <p className="muted">
-          Download an image with all the matches and times of this round to
-          share on Discord.
+          Download an image with all the matches, times and results of this
+          round to share on Discord.
         </p>
       </div>
       <section className="card">
