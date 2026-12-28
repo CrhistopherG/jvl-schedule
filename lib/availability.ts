@@ -1,16 +1,29 @@
 export const SLOT_MS = 30 * 60 * 1000;
 export const MIN_PLAYERS = 6;
 
+const FIRST_HOUR = 15;
+const LAST_HOUR = 2;
+
+const mexicoHour = new Intl.DateTimeFormat("en", {
+  timeZone: "America/Mexico_City",
+  hour: "numeric",
+  hourCycle: "h23",
+});
+
+function isPlayingHour(time: number) {
+  const hour = Number(mexicoHour.format(time));
+  return hour >= FIRST_HOUR || hour < LAST_HOUR;
+}
+
 export type SlotPlayers = Record<string, { home: string[]; away: string[] }>;
 
-// Todos los bloques de 30 minutos (en UTC) entre dos fechas
 export function listSlots(start: string, end: string) {
   const slots: string[] = [];
   const endTime = new Date(end).getTime();
   let time = Math.ceil(new Date(start).getTime() / SLOT_MS) * SLOT_MS;
 
   for (; time < endTime; time += SLOT_MS) {
-    slots.push(new Date(time).toISOString());
+    if (isPlayingHour(time)) slots.push(new Date(time).toISOString());
   }
   return slots;
 }
