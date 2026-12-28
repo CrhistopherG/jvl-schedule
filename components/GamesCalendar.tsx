@@ -5,7 +5,7 @@ import { useState } from "react";
 import LocalTime, { ZoneBadge } from "@/components/LocalTime";
 import TeamLogo from "@/components/TeamLogo";
 import type { Round } from "@/lib/matches";
-import { resultLabel, type Result } from "@/lib/results";
+import { resultLabel, scoreMatch, type Result } from "@/lib/results";
 import { useMounted } from "@/lib/useMounted";
 
 type Team = { id: string; name: string; logo_path: string | null };
@@ -56,7 +56,6 @@ const byTime = (a: Game, b: Game) =>
 const byDeadline = (a: Game, b: Game) =>
   new Date(a.round.deadline).getTime() - new Date(b.round.deadline).getTime();
 
-// Agrupa los partidos que tienen el mismo título
 function groupGames(games: Game[], getKey: (game: Game) => string) {
   const groups = new Map<string, Game[]>();
   for (const game of games) {
@@ -75,7 +74,77 @@ function TeamName({ team }: { team: Team }) {
   );
 }
 
+function ResultCard({ game, result }: { game: Game; result: Result }) {
+  const { winner } = scoreMatch(result);
+  const rows = [
+    {
+      side: "home",
+      team: game.home,
+      scores: result.home_points,
+      rival: result.away_points,
+    },
+    {
+      side: "away",
+      team: game.away,
+      scores: result.away_points,
+      rival: result.home_points,
+    },
+  ];
+
+  return (
+    <li className="min-w-0">
+      <Link
+        href={`/matches/${game.id}`}
+        className="card flex h-full flex-col gap-3 transition hover:border-zinc-400 dark:hover:border-zinc-600"
+      >
+        <span className="flex items-center justify-between gap-3">
+          <span className="truncate muted">
+            {game.scheduledAt && (
+              <>
+                <time dateTime={game.scheduledAt}>
+                  {formatTime(game.scheduledAt)}
+                </time>
+                {" · "}
+              </>
+            )}
+            {game.round.name}
+          </span>
+          <span className="badge shrink-0 bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900">
+            {resultLabel(result)}
+          </span>
+        </span>
+        {rows.map(({ side, team, scores, rival }) => (
+          <span key={side} className="flex items-center gap-2">
+            <TeamName team={team} />
+            {winner === side && (
+              <span className="shrink-0 text-xs font-bold text-emerald-700 dark:text-emerald-300">
+                Winner
+              </span>
+            )}
+            <span className="ml-auto flex shrink-0 tabular-nums">
+              {scores.map((score, index) => (
+                <span
+                  key={index}
+                  className={`w-7 text-right ${
+                    score > rival[index]
+                      ? "font-bold text-emerald-700 dark:text-emerald-300"
+                      : "text-zinc-500 dark:text-zinc-400"
+                  }`}
+                >
+                  {score}
+                </span>
+              ))}
+            </span>
+          </span>
+        ))}
+      </Link>
+    </li>
+  );
+}
+
 function GameCard({ game }: { game: Game }) {
+  if (game.result) return <ResultCard game={game} result={game.result} />;
+
   return (
     <li className="min-w-0">
       <Link
@@ -94,11 +163,6 @@ function GameCard({ game }: { game: Game }) {
               </time>
               <span className="max-w-28 truncate muted">{game.round.name}</span>
             </>
-          )}
-          {game.result && (
-            <span className="badge bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900">
-              {resultLabel(game.result)}
-            </span>
           )}
           {game.state !== "final" &&
             game.state !== "scheduled" &&
@@ -153,7 +217,6 @@ export default function GamesCalendar({
   const [roundId, setRoundId] = useState("");
   const [teamId, setTeamId] = useState("");
 
-  // La hora local solo se conoce en el navegador
   if (!mounted) {
     return (
       <div className="h-64 animate-pulse rounded-2xl bg-zinc-100 dark:bg-zinc-800" />
