@@ -41,7 +41,9 @@ export default async function Header() {
             {profile?.is_admin && <NavLink href="/admin">Admin</NavLink>}
             {(profile?.is_admin ||
               profile?.is_official ||
-              profile?.is_media) && <NavLink href="/staff">Staff</NavLink>}
+              profile?.is_media) && (
+              <NavLink href="/staff">Officials & Media</NavLink>
+            )}
             <NavLink href="/league-schedule">League Schedule</NavLink>
             <NavLink href="/standings">Standings</NavLink>
             <NavLink href="/matches">Matches</NavLink>

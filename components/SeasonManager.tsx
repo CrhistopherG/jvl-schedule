@@ -15,7 +15,7 @@ export default function SeasonManager({
 }) {
   return (
     <section className="flex flex-col gap-3">
-      <h2 className="page-title">Seasons</h2>
+      <h1 className="page-title">Seasons</h1>
       <p className="muted">New rounds are added to the current season.</p>
       <ul className="flex flex-col gap-3">
         {seasons.map((season) => (

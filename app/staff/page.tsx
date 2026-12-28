@@ -41,13 +41,27 @@ export default async function StaffPage() {
 
   return (
     <div className="flex flex-col gap-10">
-      <div className="flex flex-col gap-1">
-        <h1 className="page-title">Officials and media</h1>
-        <p className="muted">
-          Sign up for upcoming matches. Each match can have up to 2 officials
-          and 2 media.
-        </p>
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div className="flex flex-col gap-1">
+          <h1 className="page-title">Officials & Media</h1>
+          <p className="muted">
+            Sign up for upcoming matches. Each match can have up to 2 officials
+            and 2 media.
+          </p>
+        </div>
+        {viewer.is_admin && (
+          <Link href="/admin/staff" className="btn">
+            Manage roles
+          </Link>
+        )}
       </div>
+
+      {!viewer.is_official && !viewer.is_media && (
+        <p className="card muted">
+          You don&apos;t have the Official or Media role yet, so you can&apos;t
+          sign up. Use Manage roles to give it to yourself or someone else.
+        </p>
+      )}
 
       {sections.map(({ title, empty, games }) => (
         <section key={title} className="flex flex-col gap-4">

@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { setStaffRoles } from "@/app/staff/actions";
 import ActionForm from "@/components/ActionForm";
@@ -41,10 +40,7 @@ export default async function AdminStaffPage() {
   return (
     <div className="flex flex-col gap-8">
       <div>
-        <Link href="/admin" className="muted">
-          ← Back to admin
-        </Link>
-        <h1 className="page-title">Officials and media</h1>
+        <h1 className="page-title">Officials & Media</h1>
         <p className="muted">
           Removing a role also removes that person from their upcoming matches
           in that role.

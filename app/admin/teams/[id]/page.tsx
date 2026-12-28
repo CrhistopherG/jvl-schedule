@@ -45,8 +45,8 @@ export default async function AdminTeamPage({
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <Link href="/admin" className="muted">
-          ← Back to admin
+        <Link href="/admin/teams" className="muted">
+          ← Back to teams
         </Link>
         <h1 className="page-title">{team.name}</h1>
       </div>

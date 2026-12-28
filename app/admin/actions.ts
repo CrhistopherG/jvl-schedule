@@ -17,7 +17,7 @@ export async function createTeam(_prev: string, formData: FormData) {
   if (error?.code === "42501") return "Only admins can create teams.";
   if (error) return "Could not create the team. Try again.";
 
-  revalidatePath("/admin");
+  revalidatePath("/", "layout");
   return "Team created.";
 }
 
@@ -68,5 +68,5 @@ export async function deleteTeam(_prev: string, formData: FormData) {
   if (error || !data.length) return "Could not delete the team. Try again.";
 
   revalidatePath("/", "layout");
-  redirect("/admin");
+  redirect("/admin/teams");
 }

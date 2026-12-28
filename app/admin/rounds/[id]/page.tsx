@@ -81,7 +81,7 @@ export default async function AdminRoundPage({
     <div className="flex flex-col gap-8">
       <div>
         <Link href="/admin" className="muted">
-          ← Back to admin
+          ← Back to rounds
         </Link>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h1 className="page-title">{round.name}</h1>
