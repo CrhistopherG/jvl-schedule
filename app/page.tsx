@@ -98,7 +98,16 @@ export default async function Home({ searchParams }: PageProps<"/">) {
     .sort((a, b) => toTime(a.scheduled_at) - toTime(b.scheduled_at));
   const nextMatch = upcoming.find(isMine);
 
-  // Lo que le falta hacer al jugador en los partidos sin hora
+  const waitingCount = matches.filter((match) => {
+    const round = roundById.get(match.round_id);
+    return (
+      isMine(match) &&
+      !match.scheduled_at &&
+      round !== undefined &&
+      toTime(round.deadline) >= now
+    );
+  }).length;
+
   const tasks = matches
     .flatMap((match) => {
       const round = roundById.get(match.round_id);
@@ -168,7 +177,15 @@ export default async function Home({ searchParams }: PageProps<"/">) {
             </span>
           </Link>
         ) : (
-          <p className="card muted">Your team has no upcoming matches.</p>
+          <p className="card muted">
+            {waitingCount === 0
+              ? "Your team has no upcoming matches."
+              : `No match scheduled yet. ${
+                  waitingCount === 1
+                    ? "1 match is"
+                    : `${waitingCount} matches are`
+                } waiting for a schedule.`}
+          </p>
         )}
       </section>
 
