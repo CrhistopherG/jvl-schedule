@@ -24,7 +24,8 @@ export default async function AdminTeamPage({
   ]);
   if (!team) notFound();
 
-  const captainId = players.find((player) => player.isCaptain)?.id ?? "";
+  const captainId =
+    players.find((player) => player.role === "captain")?.id ?? "";
 
   return (
     <div className="flex flex-col gap-6">
@@ -55,8 +56,7 @@ export default async function AdminTeamPage({
       </section>
 
       {code && <InviteLink teamId={id} code={code} />}
-      <PlayerList players={players} canManage />
-
+      <PlayerList teamId={id} players={players} canManage />
       <ActionForm
         action={deleteTeam}
         confirm={`Delete ${team.name}? Its matches will be deleted too. This cannot be undone.`}

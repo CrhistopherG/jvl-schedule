@@ -1,12 +1,14 @@
-import ActionForm from "./ActionForm";
-import { removeMember } from "@/app/team/actions";
-import type { Player } from "@/lib/teams";
+import ActionForm from "@/components/ActionForm";
+import { removeMember, setTeamRole } from "@/app/team/actions";
+import { ROLE_LABELS, type Player } from "@/lib/teams";
 
 export default function PlayerList({
+  teamId,
   players,
   userId,
   canManage,
 }: {
+  teamId: string;
   players: Player[];
   userId?: string;
   canManage: boolean;
@@ -14,31 +16,72 @@ export default function PlayerList({
   return (
     <section className="card">
       <h2 className="section-title">Players ({players.length})</h2>
+      {canManage && (
+        <p className="mt-1 muted">
+          The Vice Captain and Court Captain can also propose and accept match
+          times.
+        </p>
+      )}
       <ul className="mt-3 divide-y divide-zinc-200 dark:divide-zinc-800">
         {players.map((player) => (
           <li
             key={player.id}
-            className="flex items-center justify-between gap-2 py-2"
+            className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-3"
           >
-            <span>
-              {player.name}
-              {player.isCaptain && (
-                <span className="ml-2 rounded-full bg-zinc-900 px-2.5 py-1 text-xs font-medium text-white dark:bg-white dark:text-zinc-900">
-                  Captain
+            <span className="flex min-w-0 flex-wrap items-center gap-2">
+              <span className="min-w-0 wrap-break-word">{player.name}</span>
+              {player.role !== "player" && (
+                <span
+                  className={`badge ${
+                    player.role === "captain"
+                      ? "bg-zinc-900 text-white dark:bg-white dark:text-zinc-900"
+                      : "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200"
+                  }`}
+                >
+                  {ROLE_LABELS[player.role]}
                 </span>
               )}
-              {player.id === userId && <span className="ml-2 muted">You</span>}
+              {player.id === userId && <span className="muted">You</span>}
             </span>
-            {canManage && player.id !== userId && (
-              <ActionForm
-                action={removeMember}
-                confirm={`Remove ${player.name} from the team?`}
-              >
-                <input type="hidden" name="profile_id" value={player.id} />
-                <button className="cursor-pointer text-sm text-red-600 hover:underline">
-                  Remove
-                </button>
-              </ActionForm>
+            {canManage && (
+              <span className="flex flex-wrap items-center gap-3">
+                {player.role !== "captain" && (
+                  <ActionForm
+                    key={player.role}
+                    action={setTeamRole}
+                    className="flex flex-wrap items-center gap-2"
+                  >
+                    <input type="hidden" name="team_id" value={teamId} />
+                    <input type="hidden" name="profile_id" value={player.id} />
+                    <select
+                      name="role"
+                      aria-label={`Role of ${player.name}`}
+                      defaultValue={player.role}
+                      className="input py-1.5"
+                    >
+                      <option value="player">{ROLE_LABELS.player}</option>
+                      <option value="vice_captain">
+                        {ROLE_LABELS.vice_captain}
+                      </option>
+                      <option value="court_captain">
+                        {ROLE_LABELS.court_captain}
+                      </option>
+                    </select>
+                    <button className="btn-secondary py-1.5">Save</button>
+                  </ActionForm>
+                )}
+                {player.id !== userId && (
+                  <ActionForm
+                    action={removeMember}
+                    confirm={`Remove ${player.name} from the team?`}
+                  >
+                    <input type="hidden" name="profile_id" value={player.id} />
+                    <button className="cursor-pointer text-sm text-red-600 hover:underline">
+                      Remove
+                    </button>
+                  </ActionForm>
+                )}
+              </span>
             )}
           </li>
         ))}

@@ -27,7 +27,7 @@ export async function pickSlot(matchId: string, slot: string | null) {
   });
 
   if (error?.message.includes("not_captain")) {
-    return "Only the match captains can accept times.";
+    return "Only captains, vice captains and court captains can do this.";
   }
   if (error?.message.includes("match_closed")) {
     return "This match is already scheduled or the deadline has passed.";
@@ -40,6 +40,7 @@ export async function pickSlot(matchId: string, slot: string | null) {
   revalidatePath("/", "layout");
   return "";
 }
+
 async function callResult(
   name: "save_result" | "save_forfeit" | "delete_result",
   params: Record<string, unknown>,
