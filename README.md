@@ -27,9 +27,9 @@ JVL Schedule is a web app for a [Just Volleyball](https://store.steampowered.com
 
 ### Match results
 
-- [ ] Record the score of each set
-- [ ] Forfeits and double forfeits
-- [ ] League points calculated from each result
+- [x] Record the score of each set
+- [x] Forfeits and double forfeits
+- [x] League points calculated from each result
 - [ ] Show results in the exported round image
 
 ### Standings

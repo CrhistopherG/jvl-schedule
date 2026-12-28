@@ -11,7 +11,6 @@ import {
 import { createClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
 import NoTeam from "@/components/NoTeam";
-import { revalidatePath } from "next/cache";
 
 export default async function MatchesPage() {
   const supabase = await createClient();
@@ -117,7 +116,7 @@ export default async function MatchesPage() {
                     </p>
                     <div className="flex flex-wrap items-center gap-2">
                       <MatchStatus match={match} round={round} />
-                      {!match.scheduled_at && (
+                      {!match.scheduled_at && !match.result && (
                         <span
                           className={`badge ${
                             isMarked
@@ -139,70 +138,5 @@ export default async function MatchesPage() {
         );
       })}
     </div>
-  );
-}
-async function callResult(
-  name: "save_result" | "save_forfeit" | "delete_result",
-  params: Record<string, unknown>,
-  success: string,
-) {
-  const supabase = await createClient();
-  const { error } = await supabase.rpc(name, params);
-
-  if (error?.message.includes("not_allowed")) {
-    return "You can't change the result of this match.";
-  }
-  if (error?.message.includes("match_not_started")) {
-    return "This match hasn't started yet.";
-  }
-  if (error?.message.includes("invalid_score")) {
-    return "Check the score. Sets go to 25, win by 2, and the match ends when a team wins 2 sets.";
-  }
-  if (error) return "Could not save the result. Try again.";
-
-  revalidatePath("/", "layout");
-  return success;
-}
-
-export async function saveResult(_prev: string, formData: FormData) {
-  const home: number[] = [];
-  const away: number[] = [];
-
-  for (const set of [1, 2, 3]) {
-    const homeScore = String(formData.get(`home_${set}`) ?? "");
-    const awayScore = String(formData.get(`away_${set}`) ?? "");
-    if (!homeScore && !awayScore) continue;
-    if (!homeScore || !awayScore) return `Fill in both scores of set ${set}.`;
-    home.push(Number(homeScore));
-    away.push(Number(awayScore));
-  }
-
-  return callResult(
-    "save_result",
-    {
-      target_match: String(formData.get("match_id") ?? ""),
-      home_scores: home,
-      away_scores: away,
-    },
-    "Score saved.",
-  );
-}
-
-export async function saveForfeit(_prev: string, formData: FormData) {
-  return callResult(
-    "save_forfeit",
-    {
-      target_match: String(formData.get("match_id") ?? ""),
-      absent: String(formData.get("absent") ?? ""),
-    },
-    "Forfeit saved.",
-  );
-}
-
-export async function deleteResult(_prev: string, formData: FormData) {
-  return callResult(
-    "delete_result",
-    { target_match: String(formData.get("match_id") ?? "") },
-    "Result deleted.",
   );
 }

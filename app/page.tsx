@@ -100,7 +100,9 @@ export default async function Home({ searchParams }: PageProps<"/">) {
   // Partidos con hora que todavía no terminan, del más próximo al más lejano
   const upcoming = matches
     .flatMap((match) =>
-      match.scheduled_at && toTime(match.scheduled_at) + MATCH_LENGTH > now
+      !match.result &&
+      match.scheduled_at &&
+      toTime(match.scheduled_at) + MATCH_LENGTH > now
         ? { ...match, scheduled_at: match.scheduled_at }
         : [],
     )
@@ -112,6 +114,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
     return (
       isMine(match) &&
       !match.scheduled_at &&
+      !match.result &&
       round !== undefined &&
       toTime(round.deadline) >= now
     );
@@ -120,7 +123,8 @@ export default async function Home({ searchParams }: PageProps<"/">) {
   const tasks = matches
     .flatMap((match) => {
       const round = roundById.get(match.round_id);
-      if (!round || !isMine(match) || match.scheduled_at) return [];
+      if (!round || !isMine(match)) return [];
+      if (match.scheduled_at || match.result) return [];
       if (toTime(round.deadline) < now) return [];
 
       const isHome = match.home_team_id === teamId;
@@ -145,7 +149,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
     (match) => match.round_id === currentRound?.id,
   );
   const scheduledCount = roundMatches.filter(
-    (match) => match.scheduled_at,
+    (match) => match.scheduled_at || match.result,
   ).length;
 
   return (

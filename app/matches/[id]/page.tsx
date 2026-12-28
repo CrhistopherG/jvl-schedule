@@ -72,7 +72,9 @@ export default async function MatchPage({
     (player) => player.id === userId,
   );
   const isOpen =
-    !match.scheduled_at && now <= new Date(round.deadline).getTime();
+    !match.result &&
+    !match.scheduled_at &&
+    now <= new Date(round.deadline).getTime();
 
   // Junta en cada bloque los nombres de los jugadores disponibles
   const slots = listSlots(round.starts_at, round.ends_at);
@@ -163,7 +165,28 @@ export default async function MatchPage({
         </div>
       </div>
 
-      {match.scheduled_at && (
+      {match.result && (
+        <MatchResult
+          result={match.result}
+          homeName={home.name}
+          awayName={away.name}
+          playedAt={match.scheduled_at}
+        />
+      )}
+      {isAdmin && (
+        <ResultForm
+          matchId={match.id}
+          homeName={home.name}
+          awayName={away.name}
+          result={match.result}
+          hasStarted={
+            match.scheduled_at !== null &&
+            new Date(match.scheduled_at).getTime() <= now
+          }
+        />
+      )}
+
+      {match.scheduled_at && !match.result && (
         <section className="card border-emerald-200 bg-emerald-50 dark:border-emerald-900 dark:bg-emerald-950">
           <p className="text-sm text-emerald-700 dark:text-emerald-200">
             Match scheduled for
@@ -174,7 +197,7 @@ export default async function MatchPage({
         </section>
       )}
 
-      {(isPlayer || isAdmin) && !match.scheduled_at && (
+      {(isPlayer || isAdmin) && !match.scheduled_at && !match.result && (
         <section className="card flex flex-col gap-4">
           <h2 className="section-title">Suggested times</h2>
           <SchedulePanel

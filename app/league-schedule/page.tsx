@@ -45,6 +45,7 @@ export default async function LeagueSchedulePage() {
     if (!round || !home || !away) return [];
 
     const isPlayed =
+      !match.result &&
       match.scheduled_at !== null &&
       now > new Date(match.scheduled_at).getTime() + MATCH_LENGTH;
 
@@ -54,6 +55,7 @@ export default async function LeagueSchedulePage() {
       home,
       away,
       scheduledAt: match.scheduled_at,
+      result: match.result,
       state: isPlayed ? "played" : matchState(match, round),
     };
   });

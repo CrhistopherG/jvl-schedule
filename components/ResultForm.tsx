@@ -1,4 +1,8 @@
-import { deleteResult, saveForfeit, saveResult } from "@/app/matches/actions";
+import {
+  deleteResult,
+  saveForfeit,
+  saveResult,
+} from "@/app/matches/actions";
 import ActionForm from "@/components/ActionForm";
 import type { Result } from "@/lib/results";
 

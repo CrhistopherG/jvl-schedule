@@ -5,6 +5,7 @@ import { useState } from "react";
 import LocalTime, { ZoneBadge } from "@/components/LocalTime";
 import TeamLogo from "@/components/TeamLogo";
 import type { Round } from "@/lib/matches";
+import { resultLabel, type Result } from "@/lib/results";
 import { useMounted } from "@/lib/useMounted";
 
 type Team = { id: string; name: string; logo_path: string | null };
@@ -15,14 +16,14 @@ export type Game = {
   home: Team;
   away: Team;
   scheduledAt: string | null;
-  state: "scheduled" | "played" | "proposed" | "pending" | "expired";
+  result: Result | null;
+  state: "final" | "scheduled" | "played" | "proposed" | "pending" | "expired";
 };
 
 const STATES = {
   proposed: {
     text: "Time proposed",
-    color:
-      "bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300",
+    color: "bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300",
   },
   pending: {
     text: "Waiting for availability",
@@ -94,11 +95,18 @@ function GameCard({ game }: { game: Game }) {
               <span className="max-w-28 truncate muted">{game.round.name}</span>
             </>
           )}
-          {game.state !== "scheduled" && game.state !== "played" && (
-            <span className={`badge ${STATES[game.state].color}`}>
-              {STATES[game.state].text}
+          {game.result && (
+            <span className="badge bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900">
+              {resultLabel(game.result)}
             </span>
           )}
+          {game.state !== "final" &&
+            game.state !== "scheduled" &&
+            game.state !== "played" && (
+              <span className={`badge ${STATES[game.state].color}`}>
+                {STATES[game.state].text}
+              </span>
+            )}
         </span>
       </Link>
     </li>
@@ -158,18 +166,18 @@ export default function GamesCalendar({
       (!teamId || game.home.id === teamId || game.away.id === teamId),
   );
   const groupByDay = (list: Game[]) =>
-    groupGames(list, (game) => formatDay(game.scheduledAt ?? "")).map(
-      ([day, dayGames]) => ({ key: day, heading: day, games: dayGames }),
-    );
+    groupGames(list, (game) =>
+      game.scheduledAt ? formatDay(game.scheduledAt) : "No match time",
+    ).map(([day, dayGames]) => ({ key: day, heading: day, games: dayGames }));
 
   const upcoming = visible
     .filter((game) => game.state === "scheduled")
     .sort(byTime);
   const played = visible
-    .filter((game) => game.state === "played")
+    .filter((game) => game.state === "played" || game.state === "final")
     .sort((a, b) => byTime(b, a));
   const unscheduled = visible
-    .filter((game) => !game.scheduledAt)
+    .filter((game) => !game.scheduledAt && !game.result)
     .sort(byDeadline);
 
   return (
