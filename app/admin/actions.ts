@@ -62,6 +62,9 @@ export async function deleteTeam(_prev: string, formData: FormData) {
     .delete()
     .eq("id", String(formData.get("team_id") ?? ""))
     .select("id");
+  if (error?.message.includes("team_has_results")) {
+    return "This team has results. Withdraw it from the season instead.";
+  }
   if (error || !data.length) return "Could not delete the team. Try again.";
 
   revalidatePath("/", "layout");

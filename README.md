@@ -19,6 +19,7 @@ JVL Schedule is a web app for a [Just Volleyball](https://store.steampowered.com
 - [x] Teams and invite links
 - [x] Rounds and matches managed by admins
 - [x] Availability grid in each player's local time
+- [x] Availability limited to the league's playing hours
 - [x] Suggested match times and captain approval
 - [x] Export a round as an image
 - [x] League calendar with filters by round and team
@@ -30,6 +31,7 @@ JVL Schedule is a web app for a [Just Volleyball](https://store.steampowered.com
 - [x] Record the score of each set
 - [x] Forfeits and double forfeits
 - [x] League points calculated from each result
+- [x] Set scores and winner in the league calendar
 - [ ] Show results in the exported round image
 
 ### Standings
@@ -38,6 +40,14 @@ JVL Schedule is a web app for a [Just Volleyball](https://store.steampowered.com
 - [x] Break ties by the point difference of each team's last match
 - [x] Qualified, play-in and eliminated cutoffs editable by admins
 - [ ] Add the results of the rounds played before the app
+
+### Seasons
+
+- [x] Seasons managed by admins, with one current season
+- [x] Separate standings and cutoffs for each season
+- [x] Browse past seasons in the standings and the league calendar
+- [x] Withdraw teams without changing their opponents' results
+- [x] Prevent deleting teams that already have results
 
 ### Officials and media
 

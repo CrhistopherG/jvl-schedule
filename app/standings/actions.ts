@@ -21,9 +21,9 @@ export async function saveCutoffs(_prev: string, formData: FormData) {
 
   const supabase = await createClient();
   const { data, error } = await supabase
-    .from("standings_settings")
+    .from("seasons")
     .update({ qualified_until: qualified, play_in_until: playIn })
-    .eq("id", true)
+    .eq("id", String(formData.get("season_id") ?? ""))
     .select("id");
   if (error || !data.length) return "Could not save the cutoffs. Try again.";
 

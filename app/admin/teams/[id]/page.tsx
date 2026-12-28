@@ -4,6 +4,7 @@ import CaptainForm from "@/components/CaptainForm";
 import InviteLink from "@/components/InviteLink";
 import PlayerList from "@/components/PlayerList";
 import LogoUploader from "@/components/LogoUploader";
+import { restoreTeam, withdrawTeam } from "@/app/admin/seasons/actions";
 import { deleteTeam, renameTeam } from "@/app/admin/actions";
 import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -23,6 +24,20 @@ export default async function AdminTeamPage({
     getPlayers(id),
   ]);
   if (!team) notFound();
+
+  const { data: season } = await supabase
+    .from("seasons")
+    .select("id, name")
+    .eq("is_current", true)
+    .maybeSingle();
+  const { data: withdrawal } = season
+    ? await supabase
+        .from("season_withdrawals")
+        .select("team_id")
+        .eq("season_id", season.id)
+        .eq("team_id", id)
+        .maybeSingle()
+    : { data: null };
 
   const captainId =
     players.find((player) => player.role === "captain")?.id ?? "";
@@ -57,6 +72,30 @@ export default async function AdminTeamPage({
 
       {code && <InviteLink teamId={id} code={code} />}
       <PlayerList teamId={id} players={players} canManage />
+      {season && (
+        <section className="card flex flex-col gap-3">
+          <h2 className="section-title">{season.name}</h2>
+          <p className="muted">
+            {withdrawal
+              ? "This team withdrew. It is hidden from the standings, but its results still count for its opponents."
+              : "Withdraw this team if it leaves the league. Its results will still count for its opponents."}
+          </p>
+          <ActionForm
+            action={withdrawal ? restoreTeam : withdrawTeam}
+            confirm={
+              withdrawal
+                ? undefined
+                : `Withdraw ${team.name} from ${season.name}?`
+            }
+          >
+            <input type="hidden" name="team_id" value={id} />
+            <input type="hidden" name="season_id" value={season.id} />
+            <button className="btn-secondary">
+              {withdrawal ? "Restore team" : "Withdraw team"}
+            </button>
+          </ActionForm>
+        </section>
+      )}
       <ActionForm
         action={deleteTeam}
         confirm={`Delete ${team.name}? Its matches will be deleted too. This cannot be undone.`}

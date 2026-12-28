@@ -3,6 +3,7 @@ import type { Result } from "@/lib/results";
 
 export type Round = {
   id: string;
+  season_id: string;
   name: string;
   starts_at: string;
   ends_at: string;
@@ -20,7 +21,7 @@ export type Match = {
   result: Result | null;
 };
 
-export const ROUND_COLUMNS = "id, name, starts_at, ends_at, deadline";
+export const ROUND_COLUMNS = "id, season_id, name, starts_at, ends_at, deadline";
 export const MATCH_COLUMNS =
   "id, round_id, home_team_id, away_team_id, pick_home, pick_away, scheduled_at, result:match_results(home_points, away_points, forfeit)";
 
