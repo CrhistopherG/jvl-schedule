@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import AvailabilityGrid from "@/components/AvailabilityGrid";
 import LocalTime from "@/components/LocalTime";
+import MatchStaff from "@/components/MatchStaff";
 import MatchStatus from "@/components/MatchStatus";
 import SchedulePanel from "@/components/SchedulePanel";
 import TeamLogo from "@/components/TeamLogo";
@@ -18,6 +19,7 @@ import {
   type Match,
   type Round,
 } from "@/lib/matches";
+import { getStaffGames, isStaffOpen } from "@/lib/staff";
 import { createClient } from "@/lib/supabase/server";
 import { canSchedule, getPlayers } from "@/lib/teams";
 import MatchResult from "@/components/MatchResult";
@@ -48,6 +50,7 @@ export default async function MatchPage({
     { data: availability },
     homePlayers,
     awayPlayers,
+    staffData,
   ] = await Promise.all([
     supabase
       .from("rounds")
@@ -62,12 +65,14 @@ export default async function MatchPage({
     supabase.rpc("match_availability", { target_match: id }),
     getPlayers(match.home_team_id),
     getPlayers(match.away_team_id),
+    getStaffGames(userId),
   ]);
   const home = teams?.find((team) => team.id === match.home_team_id);
   const away = teams?.find((team) => team.id === match.away_team_id);
   if (!round || !home || !away) notFound();
 
   const now = await currentTime();
+  const staffGame = staffData?.games.find((game) => game.match.id === id);
   const isPlayer = [...homePlayers, ...awayPlayers].some(
     (player) => player.id === userId,
   );
@@ -76,7 +81,6 @@ export default async function MatchPage({
     !match.scheduled_at &&
     now <= new Date(round.deadline).getTime();
 
-  // Junta en cada bloque los nombres de los jugadores disponibles
   const slots = listSlots(round.starts_at, round.ends_at);
   const slotsByPlayer = new Map(
     (availability as Availability[] | null)?.map((row) => [
@@ -194,6 +198,17 @@ export default async function MatchPage({
           <p className="mt-1 text-lg font-bold sm:text-2xl">
             <LocalTime value={match.scheduled_at} />
           </p>
+        </section>
+      )}
+
+      {staffData && staffGame && (
+        <section className="card flex flex-col gap-4">
+          <h2 className="section-title">Officials and media</h2>
+          <MatchStaff
+            game={staffGame}
+            viewer={staffData.viewer}
+            isOpen={isStaffOpen(match, now)}
+          />
         </section>
       )}
 

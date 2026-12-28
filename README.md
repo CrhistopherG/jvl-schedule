@@ -51,10 +51,10 @@ JVL Schedule is a web app for a [Just Volleyball](https://store.steampowered.com
 
 ### Officials and media
 
-- [ ] Official and media roles assigned by admins
-- [ ] Sign up for matches, with up to 2 officials and 2 media per match
-- [ ] Prevent players from officiating their own team's matches
-- [ ] Warn about overlapping matches when signing up
+- [x] Official and media roles assigned by admins
+- [x] Sign up for matches, with up to 2 officials and 2 media per match
+- [x] Prevent players from officiating their own team's matches
+- [x] Warn about overlapping matches when signing up
 - [ ] Let officials record the score of their matches
 - [ ] Stream links added by media
 - [ ] Featured matches chosen by admins and officials

@@ -97,6 +97,14 @@ export default async function AdminPage() {
         </ul>
       </section>
 
+      <Link
+        href="/admin/staff"
+        className="card flex items-center justify-between gap-3 font-medium transition hover:border-zinc-400 dark:hover:border-zinc-600"
+      >
+        Officials and media
+        <span className="muted">Manage roles →</span>
+      </Link>
+
       <section>
         <h2 className="page-title">Teams ({teams?.length ?? 0})</h2>
         <CreateTeamForm />
