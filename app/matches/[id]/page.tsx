@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import AvailabilityGrid from "@/components/AvailabilityGrid";
 import LocalTime from "@/components/LocalTime";
+import MatchStaff from "@/components/MatchStaff";
 import MatchStatus from "@/components/MatchStatus";
 import SchedulePanel from "@/components/SchedulePanel";
 import TeamLogo from "@/components/TeamLogo";
@@ -18,8 +19,13 @@ import {
   type Match,
   type Round,
 } from "@/lib/matches";
+import { canRecordScore, getStaffGames, isStaffOpen } from "@/lib/staff";
 import { createClient } from "@/lib/supabase/server";
 import { canSchedule, getPlayers } from "@/lib/teams";
+import MatchResult from "@/components/MatchResult";
+import ResultForm from "@/components/ResultForm";
+import FeaturedMatch from "@/components/FeaturedMatch";
+import StreamLinks from "@/components/StreamLinks";
 
 type Availability = { profile_id: string; slots: string[] };
 
@@ -46,6 +52,7 @@ export default async function MatchPage({
     { data: availability },
     homePlayers,
     awayPlayers,
+    staffData,
   ] = await Promise.all([
     supabase
       .from("rounds")
@@ -60,19 +67,27 @@ export default async function MatchPage({
     supabase.rpc("match_availability", { target_match: id }),
     getPlayers(match.home_team_id),
     getPlayers(match.away_team_id),
+    getStaffGames(userId),
   ]);
   const home = teams?.find((team) => team.id === match.home_team_id);
   const away = teams?.find((team) => team.id === match.away_team_id);
   if (!round || !home || !away) notFound();
 
   const now = await currentTime();
+  const staffGame = staffData?.games.find((game) => game.match.id === id);
+  const canRecord =
+    isAdmin ||
+    (staffData &&
+      staffGame &&
+      canRecordScore(staffGame, staffData.viewer, now));
   const isPlayer = [...homePlayers, ...awayPlayers].some(
     (player) => player.id === userId,
   );
   const isOpen =
-    !match.scheduled_at && now <= new Date(round.deadline).getTime();
+    !match.result &&
+    !match.scheduled_at &&
+    now <= new Date(round.deadline).getTime();
 
-  // Junta en cada bloque los nombres de los jugadores disponibles
   const slots = listSlots(round.starts_at, round.ends_at);
   const slotsByPlayer = new Map(
     (availability as Availability[] | null)?.map((row) => [
@@ -150,6 +165,11 @@ export default async function MatchPage({
           </h1>
           <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 border-t border-zinc-100 pt-4 text-center muted dark:border-zinc-800">
             <MatchStatus match={match} round={round} />
+            <FeaturedMatch
+              matchId={match.id}
+              isFeatured={match.is_featured}
+              canEdit={Boolean(isAdmin || staffData?.viewer.is_official)}
+            />
             <span>
               Window: <LocalTime value={round.starts_at} /> –{" "}
               <LocalTime value={round.ends_at} />
@@ -161,7 +181,28 @@ export default async function MatchPage({
         </div>
       </div>
 
-      {match.scheduled_at && (
+      {match.result && (
+        <MatchResult
+          result={match.result}
+          homeName={home.name}
+          awayName={away.name}
+          playedAt={match.scheduled_at}
+        />
+      )}
+      {canRecord && (
+        <ResultForm
+          matchId={match.id}
+          homeName={home.name}
+          awayName={away.name}
+          result={match.result}
+          hasStarted={
+            match.scheduled_at !== null &&
+            new Date(match.scheduled_at).getTime() <= now
+          }
+        />
+      )}
+
+      {match.scheduled_at && !match.result && (
         <section className="card border-emerald-200 bg-emerald-50 dark:border-emerald-900 dark:bg-emerald-950">
           <p className="text-sm text-emerald-700 dark:text-emerald-200">
             Match scheduled for
@@ -172,7 +213,25 @@ export default async function MatchPage({
         </section>
       )}
 
-      {(isPlayer || isAdmin) && !match.scheduled_at && (
+      {staffGame && (
+        <StreamLinks
+          staff={staffGame.staff}
+          isFinished={match.result !== null}
+        />
+      )}
+
+      {staffData && staffGame && (
+        <section className="card flex flex-col gap-4">
+          <h2 className="section-title">Officials and media</h2>
+          <MatchStaff
+            game={staffGame}
+            viewer={staffData.viewer}
+            isOpen={isStaffOpen(match, now)}
+          />
+        </section>
+      )}
+
+      {(isPlayer || isAdmin) && !match.scheduled_at && !match.result && (
         <section className="card flex flex-col gap-4">
           <h2 className="section-title">Suggested times</h2>
           <SchedulePanel

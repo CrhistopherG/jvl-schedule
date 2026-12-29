@@ -5,7 +5,9 @@ import { useState } from "react";
 import LocalTime, { ZoneBadge } from "@/components/LocalTime";
 import TeamLogo from "@/components/TeamLogo";
 import type { Round } from "@/lib/matches";
+import { resultLabel, scoreMatch, type Result } from "@/lib/results";
 import { useMounted } from "@/lib/useMounted";
+import FeaturedStar from "@/components/FeaturedStar";
 
 type Team = { id: string; name: string; logo_path: string | null };
 
@@ -15,14 +17,15 @@ export type Game = {
   home: Team;
   away: Team;
   scheduledAt: string | null;
-  state: "scheduled" | "played" | "proposed" | "pending" | "expired";
+  result: Result | null;
+  isFeatured: boolean;
+  state: "final" | "scheduled" | "played" | "proposed" | "pending" | "expired";
 };
 
 const STATES = {
   proposed: {
     text: "Time proposed",
-    color:
-      "bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300",
+    color: "bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300",
   },
   pending: {
     text: "Waiting for availability",
@@ -55,7 +58,6 @@ const byTime = (a: Game, b: Game) =>
 const byDeadline = (a: Game, b: Game) =>
   new Date(a.round.deadline).getTime() - new Date(b.round.deadline).getTime();
 
-// Agrupa los partidos que tienen el mismo título
 function groupGames(games: Game[], getKey: (game: Game) => string) {
   const groups = new Map<string, Game[]>();
   for (const game of games) {
@@ -74,7 +76,83 @@ function TeamName({ team }: { team: Team }) {
   );
 }
 
+function ResultCard({ game, result }: { game: Game; result: Result }) {
+  const { winner } = scoreMatch(result);
+  const rows = [
+    {
+      side: "home",
+      team: game.home,
+      scores: result.home_points,
+      rival: result.away_points,
+    },
+    {
+      side: "away",
+      team: game.away,
+      scores: result.away_points,
+      rival: result.home_points,
+    },
+  ];
+
+  return (
+    <li className="min-w-0">
+      <Link
+        href={`/matches/${game.id}`}
+        className="card flex h-full flex-col gap-3 transition hover:border-zinc-400 dark:hover:border-zinc-600"
+      >
+        <span className="flex items-center justify-between gap-3">
+          <span className="truncate muted">
+            {game.isFeatured && (
+              <>
+                <FeaturedStar />
+                {" · "}
+              </>
+            )}
+            {game.scheduledAt && (
+              <>
+                <time dateTime={game.scheduledAt}>
+                  {formatTime(game.scheduledAt)}
+                </time>
+                {" · "}
+              </>
+            )}
+            {game.round.name}
+          </span>
+          <span className="badge shrink-0 bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900">
+            {resultLabel(result)}
+          </span>
+        </span>
+        {rows.map(({ side, team, scores, rival }) => (
+          <span key={side} className="flex items-center gap-2">
+            <TeamName team={team} />
+            {winner === side && (
+              <span className="shrink-0 text-xs font-bold text-emerald-700 dark:text-emerald-300">
+                Winner
+              </span>
+            )}
+            <span className="ml-auto flex shrink-0 tabular-nums">
+              {scores.map((score, index) => (
+                <span
+                  key={index}
+                  className={`w-7 text-right ${
+                    score > rival[index]
+                      ? "font-bold text-emerald-700 dark:text-emerald-300"
+                      : "text-zinc-500 dark:text-zinc-400"
+                  }`}
+                >
+                  {score}
+                </span>
+              ))}
+            </span>
+          </span>
+        ))}
+      </Link>
+    </li>
+  );
+}
+
 function GameCard({ game }: { game: Game }) {
+  if (game.result) return <ResultCard game={game} result={game.result} />;
+
   return (
     <li className="min-w-0">
       <Link
@@ -86,6 +164,7 @@ function GameCard({ game }: { game: Game }) {
           <TeamName team={game.away} />
         </span>
         <span className="flex shrink-0 flex-col items-end gap-1 text-right">
+          {game.isFeatured && <FeaturedStar />}
           {game.scheduledAt && (
             <>
               <time dateTime={game.scheduledAt} className="font-semibold">
@@ -94,11 +173,13 @@ function GameCard({ game }: { game: Game }) {
               <span className="max-w-28 truncate muted">{game.round.name}</span>
             </>
           )}
-          {game.state !== "scheduled" && game.state !== "played" && (
-            <span className={`badge ${STATES[game.state].color}`}>
-              {STATES[game.state].text}
-            </span>
-          )}
+          {game.state !== "final" &&
+            game.state !== "scheduled" &&
+            game.state !== "played" && (
+              <span className={`badge ${STATES[game.state].color}`}>
+                {STATES[game.state].text}
+              </span>
+            )}
         </span>
       </Link>
     </li>
@@ -145,7 +226,6 @@ export default function GamesCalendar({
   const [roundId, setRoundId] = useState("");
   const [teamId, setTeamId] = useState("");
 
-  // La hora local solo se conoce en el navegador
   if (!mounted) {
     return (
       <div className="h-64 animate-pulse rounded-2xl bg-zinc-100 dark:bg-zinc-800" />
@@ -158,18 +238,18 @@ export default function GamesCalendar({
       (!teamId || game.home.id === teamId || game.away.id === teamId),
   );
   const groupByDay = (list: Game[]) =>
-    groupGames(list, (game) => formatDay(game.scheduledAt ?? "")).map(
-      ([day, dayGames]) => ({ key: day, heading: day, games: dayGames }),
-    );
+    groupGames(list, (game) =>
+      game.scheduledAt ? formatDay(game.scheduledAt) : "No match time",
+    ).map(([day, dayGames]) => ({ key: day, heading: day, games: dayGames }));
 
   const upcoming = visible
     .filter((game) => game.state === "scheduled")
     .sort(byTime);
   const played = visible
-    .filter((game) => game.state === "played")
+    .filter((game) => game.state === "played" || game.state === "final")
     .sort((a, b) => byTime(b, a));
   const unscheduled = visible
-    .filter((game) => !game.scheduledAt)
+    .filter((game) => !game.scheduledAt && !game.result)
     .sort(byDeadline);
 
   return (

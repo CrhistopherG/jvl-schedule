@@ -19,6 +19,7 @@ JVL Schedule is a web app for a [Just Volleyball](https://store.steampowered.com
 - [x] Teams and invite links
 - [x] Rounds and matches managed by admins
 - [x] Availability grid in each player's local time
+- [x] Availability limited to the league's playing hours
 - [x] Suggested match times and captain approval
 - [x] Export a round as an image
 - [x] League calendar with filters by round and team
@@ -27,27 +28,36 @@ JVL Schedule is a web app for a [Just Volleyball](https://store.steampowered.com
 
 ### Match results
 
-- [ ] Record the score of each set
-- [ ] Forfeits and double forfeits
-- [ ] League points calculated from each result
-- [ ] Show results in the exported round image
+- [x] Record the score of each set
+- [x] Forfeits and double forfeits
+- [x] League points calculated from each result
+- [x] Set scores and winner in the league calendar
+- [x] Show results in the exported round image
 
 ### Standings
 
-- [ ] Table with matches, wins, losses, sets, difference and points
-- [ ] Break ties by the point difference of each team's last match
-- [ ] Qualified, play-in and eliminated cutoffs editable by admins
+- [x] Table with matches, wins, losses, sets, difference and points
+- [x] Break ties by the point difference of each team's last match
+- [x] Qualified, play-in and eliminated cutoffs editable by admins
 - [ ] Add the results of the rounds played before the app
+
+### Seasons
+
+- [x] Seasons managed by admins, with one current season
+- [x] Separate standings and cutoffs for each season
+- [x] Browse past seasons in the standings and the league calendar
+- [x] Withdraw teams without changing their opponents' results
+- [x] Prevent deleting teams that already have results
 
 ### Officials and media
 
-- [ ] Official and media roles assigned by admins
-- [ ] Sign up for matches, with up to 2 officials and 2 media per match
-- [ ] Prevent players from officiating their own team's matches
-- [ ] Warn about overlapping matches when signing up
-- [ ] Let officials record the score of their matches
-- [ ] Stream links added by media
-- [ ] Featured matches chosen by admins and officials
+- [x] Official and media roles assigned by admins
+- [x] Sign up for matches, with up to 2 officials and 2 media per match
+- [x] Prevent players from officiating their own team's matches
+- [x] Warn about overlapping matches when signing up
+- [x] Let officials record the score of their matches
+- [x] Discord, Twitch and YouTube stream links added by media
+- [x] Featured matches chosen by admins and officials
 
 ### Ideas for later
 
@@ -57,12 +67,12 @@ JVL Schedule is a web app for a [Just Volleyball](https://store.steampowered.com
 
 ## Tech stack
 
-| Tool | Used for |
-| --- | --- |
-| [Next.js](https://nextjs.org) (App Router) | Pages and server logic |
-| [TypeScript](https://www.typescriptlang.org) | Type safety |
-| [Tailwind CSS](https://tailwindcss.com) | Styles |
-| [Supabase](https://supabase.com) | PostgreSQL database and authentication |
+| Tool                                         | Used for                               |
+| -------------------------------------------- | -------------------------------------- |
+| [Next.js](https://nextjs.org) (App Router)   | Pages and server logic                 |
+| [TypeScript](https://www.typescriptlang.org) | Type safety                            |
+| [Tailwind CSS](https://tailwindcss.com)      | Styles                                 |
+| [Supabase](https://supabase.com)             | PostgreSQL database and authentication |
 
 ## Getting started
 

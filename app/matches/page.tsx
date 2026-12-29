@@ -18,14 +18,14 @@ export default async function MatchesPage() {
   const userId = data?.claims.sub;
 
   if (!userId) redirect("/");
-  
+
   const { data: membership } = await supabase
     .from("team_members")
     .select("team_id")
     .eq("profile_id", userId)
     .maybeSingle();
 
-    if (!membership) return <NoTeam />;
+  if (!membership) return <NoTeam />;
 
   const teamId = membership.team_id;
   const [
@@ -116,7 +116,7 @@ export default async function MatchesPage() {
                     </p>
                     <div className="flex flex-wrap items-center gap-2">
                       <MatchStatus match={match} round={round} />
-                      {!match.scheduled_at && (
+                      {!match.scheduled_at && !match.result && (
                         <span
                           className={`badge ${
                             isMarked

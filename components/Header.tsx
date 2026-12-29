@@ -14,7 +14,7 @@ export default async function Header() {
   const { data: profile } = userId
     ? await supabase
         .from("profiles")
-        .select("username, display_name, is_admin")
+        .select("username, display_name, is_admin, is_official, is_media")
         .eq("id", userId)
         .maybeSingle()
     : { data: null };
@@ -36,11 +36,16 @@ export default async function Header() {
           </span>
         </Link>
 
-        {/* En móvil los enlaces ocupan su propia fila, debajo del logo */}
         {userId && (
           <nav className="order-last flex w-full justify-between gap-x-2 overflow-x-auto py-1 whitespace-nowrap sm:order-none sm:w-auto sm:gap-x-4">
             {profile?.is_admin && <NavLink href="/admin">Admin</NavLink>}
+            {(profile?.is_admin ||
+              profile?.is_official ||
+              profile?.is_media) && (
+              <NavLink href="/staff">Officials & Media</NavLink>
+            )}
             <NavLink href="/league-schedule">League Schedule</NavLink>
+            <NavLink href="/standings">Standings</NavLink>
             <NavLink href="/matches">Matches</NavLink>
             <NavLink href="/team">Team</NavLink>
           </nav>

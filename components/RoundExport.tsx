@@ -53,7 +53,7 @@ export default function RoundExport({ roundId }: { roundId: string }) {
       <img
         key={src}
         src={src}
-        alt="Matches and times of this round"
+        alt="Matches, times and results of this round"
         className={ready ? "h-auto w-full rounded-xl" : "h-0"}
         onLoad={() => setResult({ src, ok: true })}
         onError={() => setResult({ src, ok: false })}

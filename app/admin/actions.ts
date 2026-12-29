@@ -17,7 +17,7 @@ export async function createTeam(_prev: string, formData: FormData) {
   if (error?.code === "42501") return "Only admins can create teams.";
   if (error) return "Could not create the team. Try again.";
 
-  revalidatePath("/admin");
+  revalidatePath("/", "layout");
   return "Team created.";
 }
 
@@ -62,8 +62,11 @@ export async function deleteTeam(_prev: string, formData: FormData) {
     .delete()
     .eq("id", String(formData.get("team_id") ?? ""))
     .select("id");
+  if (error?.message.includes("team_has_results")) {
+    return "This team has results. Withdraw it from the season instead.";
+  }
   if (error || !data.length) return "Could not delete the team. Try again.";
 
   revalidatePath("/", "layout");
-  redirect("/admin");
+  redirect("/admin/teams");
 }

@@ -1,6 +1,7 @@
 import { io } from "next/cache";
 import LocalTime from "./LocalTime";
 import { matchState, type Match, type Round } from "@/lib/matches";
+import { resultLabel } from "@/lib/results";
 
 export default async function MatchStatus({
   match,
@@ -11,6 +12,13 @@ export default async function MatchStatus({
 }) {
   await io();
   const state = matchState(match, round);
+  if (match.result) {
+    return (
+      <span className="badge bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900">
+        {resultLabel(match.result)}
+      </span>
+    );
+  }
 
   if (state === "scheduled" && match.scheduled_at) {
     return (
