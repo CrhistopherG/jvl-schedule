@@ -59,6 +59,18 @@ JVL Schedule is a web app for a [Just Volleyball](https://store.steampowered.com
 - [x] Discord, Twitch and YouTube stream links added by media
 - [x] Featured matches chosen by admins and officials
 
+### Player cards
+
+- [x] Card library where card makers upload drafts and admins publish them
+- [x] Packs built from the library with their own chances
+- [x] Interactive cards that tilt and shine by rarity
+- [ ] Daily pack and packs gifted by admins
+- [ ] Collection with numbered copies and missing cards
+- [ ] Form where players send the details for their card
+- [ ] Pack opening animation
+- [ ] Packs earned by playing, officiating and streaming matches
+- [ ] Codes and card trades
+
 ### Ideas for later
 
 - [ ] Propose up to 3 times per match

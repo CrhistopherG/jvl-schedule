@@ -14,7 +14,9 @@ export default async function Header() {
   const { data: profile } = userId
     ? await supabase
         .from("profiles")
-        .select("username, display_name, is_admin, is_official, is_media")
+        .select(
+          "username, display_name, is_admin, is_official, is_media, is_card_maker",
+        )
         .eq("id", userId)
         .maybeSingle()
     : { data: null };
@@ -43,6 +45,9 @@ export default async function Header() {
               profile?.is_official ||
               profile?.is_media) && (
               <NavLink href="/staff">Officials & Media</NavLink>
+            )}
+            {profile?.is_card_maker && !profile.is_admin && (
+              <NavLink href="/card-studio">Card Studio</NavLink>
             )}
             <NavLink href="/league-schedule">League Schedule</NavLink>
             <NavLink href="/standings">Standings</NavLink>
