@@ -7,19 +7,25 @@ export default function PlayerList({
   players,
   userId,
   canManage,
+  isAdmin = false,
 }: {
   teamId: string;
   players: Player[];
   userId?: string;
   canManage: boolean;
+  isAdmin?: boolean;
 }) {
+  const canAssignRoles =
+    isAdmin ||
+    players.some((player) => player.id === userId && player.role === "captain");
+
   return (
     <section className="card">
       <h2 className="section-title">Players ({players.length})</h2>
       {canManage && (
         <p className="mt-1 muted">
-          The Vice Captain and Court Captain can also propose and accept match
-          times.
+          The Vice Captain and Court Captain can also manage the team and agree
+          on match times. Only the captain or an admin can assign these roles.
         </p>
       )}
       <ul className="mt-3 divide-y divide-zinc-200 dark:divide-zinc-800">
@@ -45,7 +51,7 @@ export default function PlayerList({
             </span>
             {canManage && (
               <span className="flex flex-wrap items-center gap-3">
-                {player.role !== "captain" && (
+                {canAssignRoles && player.role !== "captain" && (
                   <ActionForm
                     key={player.role}
                     action={setTeamRole}
@@ -70,17 +76,22 @@ export default function PlayerList({
                     <button className="btn-secondary py-1.5">Save</button>
                   </ActionForm>
                 )}
-                {player.id !== userId && (
-                  <ActionForm
-                    action={removeMember}
-                    confirm={`Remove ${player.name} from the team?`}
-                  >
-                    <input type="hidden" name="profile_id" value={player.id} />
-                    <button className="cursor-pointer text-sm text-red-600 hover:underline">
-                      Remove
-                    </button>
-                  </ActionForm>
-                )}
+                {player.id !== userId &&
+                  (isAdmin || player.role !== "captain") && (
+                    <ActionForm
+                      action={removeMember}
+                      confirm={`Remove ${player.name} from the team?`}
+                    >
+                      <input
+                        type="hidden"
+                        name="profile_id"
+                        value={player.id}
+                      />
+                      <button className="cursor-pointer text-sm text-red-600 hover:underline">
+                        Remove
+                      </button>
+                    </ActionForm>
+                  )}
               </span>
             )}
           </li>

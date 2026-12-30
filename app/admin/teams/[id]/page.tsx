@@ -4,6 +4,7 @@ import CaptainForm from "@/components/CaptainForm";
 import InviteLink from "@/components/InviteLink";
 import PlayerList from "@/components/PlayerList";
 import LogoUploader from "@/components/LogoUploader";
+import GuestPlayers from "@/components/GuestPlayers";
 import { restoreTeam, withdrawTeam } from "@/app/admin/seasons/actions";
 import { deleteTeam, renameTeam } from "@/app/admin/actions";
 import { notFound, redirect } from "next/navigation";
@@ -71,7 +72,8 @@ export default async function AdminTeamPage({
       </section>
 
       {code && <InviteLink teamId={id} code={code} />}
-      <PlayerList teamId={id} players={players} canManage />
+      <PlayerList teamId={id} players={players} canManage isAdmin />
+      <GuestPlayers teamId={id} />
       {season && (
         <section className="card flex flex-col gap-3">
           <h2 className="section-title">{season.name}</h2>

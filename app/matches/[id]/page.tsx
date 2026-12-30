@@ -28,6 +28,7 @@ import FeaturedMatch from "@/components/FeaturedMatch";
 import StreamLinks from "@/components/StreamLinks";
 
 type Availability = { profile_id: string; slots: string[] };
+type GuestAvailability = { guest_id: string; slots: string[] };
 
 export default async function MatchPage({
   params,
@@ -50,6 +51,8 @@ export default async function MatchPage({
     { data: teams },
     { data: isAdmin },
     { data: availability },
+    { data: guests },
+    { data: guestAvailability },
     homePlayers,
     awayPlayers,
     staffData,
@@ -65,6 +68,12 @@ export default async function MatchPage({
       .in("id", [match.home_team_id, match.away_team_id]),
     supabase.rpc("is_admin"),
     supabase.rpc("match_availability", { target_match: id }),
+    supabase
+      .from("guest_players")
+      .select("id, team_id, name")
+      .in("team_id", [match.home_team_id, match.away_team_id])
+      .order("name"),
+    supabase.rpc("guest_match_availability", { target_match: id }),
     getPlayers(match.home_team_id),
     getPlayers(match.away_team_id),
     getStaffGames(userId),
@@ -90,15 +99,31 @@ export default async function MatchPage({
 
   const slots = listSlots(round.starts_at, round.ends_at);
   const slotsByPlayer = new Map(
-    (availability as Availability[] | null)?.map((row) => [
+    [
+      ...((availability as Availability[] | null) ?? []),
+      ...((guestAvailability as GuestAvailability[] | null) ?? []).map(
+        ({ guest_id, slots }) => ({ profile_id: guest_id, slots }),
+      ),
+    ].map((row) => [
       row.profile_id,
       row.slots.map((slot) => new Date(slot).toISOString()),
     ]),
   );
+  const withGuests = (team: typeof homePlayers, teamId: string) => [
+    ...team.map(({ id, name }) => ({ id, name })),
+    ...(guests ?? [])
+      .filter((guest) => guest.team_id === teamId)
+      .map((guest) => ({
+        id: String(guest.id),
+        name: `${guest.name} (no account)`,
+      })),
+  ];
+  const homeRoster = withGuests(homePlayers, home.id);
+  const awayRoster = withGuests(awayPlayers, away.id);
   const players: SlotPlayers = {};
   for (const [side, team] of [
-    ["home", homePlayers],
-    ["away", awayPlayers],
+    ["home", homeRoster],
+    ["away", awayRoster],
   ] as const) {
     for (const player of team) {
       for (const slot of slotsByPlayer.get(player.id) ?? []) {
@@ -111,8 +136,8 @@ export default async function MatchPage({
   const mine = (slotsByPlayer.get(userId) ?? []).filter((slot) =>
     validSlots.has(slot),
   );
-  const homeMarked = homePlayers.filter((p) => slotsByPlayer.has(p.id)).length;
-  const awayMarked = awayPlayers.filter((p) => slotsByPlayer.has(p.id)).length;
+  const homeMarked = homeRoster.filter((p) => slotsByPlayer.has(p.id)).length;
+  const awayMarked = awayRoster.filter((p) => slotsByPlayer.has(p.id)).length;
 
   const valid = findValidSlots(players, now).filter(({ slot }) =>
     validSlots.has(slot),
@@ -252,8 +277,8 @@ export default async function MatchPage({
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <h2 className="section-title">Availability</h2>
             <p className="muted">
-              Marked: {home.name} {homeMarked}/{homePlayers.length} ·{" "}
-              {away.name} {awayMarked}/{awayPlayers.length}
+              Marked: {home.name} {homeMarked}/{homeRoster.length} · {away.name}{" "}
+              {awayMarked}/{awayRoster.length}
             </p>
           </div>
           <AvailabilityGrid

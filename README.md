@@ -24,7 +24,8 @@ JVL Schedule is a web app for a [Just Volleyball](https://store.steampowered.com
 - [x] Export a round as an image
 - [x] League calendar with filters by round and team
 - [x] Home page with the next match and pending tasks
-- [x] Vice Captain and Court Captain roles that can propose and accept times
+- [x] Vice Captain and Court Captain roles that can manage the team and agree on times
+- [x] Personal links for players without an account to mark their availability
 
 ### Match results
 
@@ -64,6 +65,7 @@ JVL Schedule is a web app for a [Just Volleyball](https://store.steampowered.com
 - [ ] Propose up to 3 times per match
 - [ ] Player statistics for each match
 - [ ] Tournament with draft system including rated players
+- [ ] Player cards with booster packs
 
 ## Tech stack
 

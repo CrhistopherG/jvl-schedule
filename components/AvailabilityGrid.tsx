@@ -31,20 +31,22 @@ export default function AvailabilityGrid({
   matchId,
   slots,
   mine,
-  players,
+  players = {},
   homeName,
   awayName,
   canEdit,
   now,
+  onSave = saveAvailability,
 }: {
   matchId: string;
   slots: string[];
   mine: string[];
-  players: SlotPlayers;
-  homeName: string;
-  awayName: string;
+  players?: SlotPlayers;
+  homeName?: string;
+  awayName?: string;
   canEdit: boolean;
   now: number;
+  onSave?: (matchId: string, slots: string[]) => Promise<string>;
 }) {
   const mounted = useMounted();
   const grid = useMemo(() => buildGrid(mounted ? slots : []), [slots, mounted]);
@@ -56,6 +58,7 @@ export default function AvailabilityGrid({
 
   const changed =
     selected.size !== mine.length || mine.some((slot) => !selected.has(slot));
+  const showSummary = homeName !== undefined && awayName !== undefined;
   const isPast = (slot: string) => new Date(slot).getTime() < now;
 
   function paint(slot: string, add: boolean) {
@@ -89,7 +92,7 @@ export default function AvailabilityGrid({
 
   function save() {
     startSaving(async () => {
-      const error = await saveAvailability(matchId, [...selected]);
+      const error = await onSave(matchId, [...selected]);
       setMessage(error || "Availability saved.");
     });
   }
@@ -242,7 +245,9 @@ export default function AvailabilityGrid({
         {mounted && Intl.DateTimeFormat().resolvedOptions().timeZone}
       </p>
 
-      <div className={`grid gap-6 ${canEdit ? "lg:grid-cols-2 lg:gap-4" : ""}`}>
+      <div
+        className={`grid gap-6 ${canEdit && showSummary ? "lg:grid-cols-2 lg:gap-4" : ""}`}
+      >
         {canEdit && (
           <div className="flex min-w-0 flex-col gap-3">
             <h3 className="font-semibold">My availability</h3>
@@ -290,38 +295,40 @@ export default function AvailabilityGrid({
           </div>
         )}
 
-        <div className="flex min-w-0 flex-col gap-3">
-          <h3 className="font-semibold">Team summary</h3>
-          <div className={legendClass}>
-            <span>
-              Each cell: players from <b>{homeName}</b> · <b>{awayName}</b>
-            </span>
-            <span className="inline-flex items-center gap-1">
-              <i className="size-3 rounded-sm bg-emerald-500" /> both ≥{" "}
-              {MIN_PLAYERS}
-            </span>
-            <span className="inline-flex items-center gap-1">
-              <i className="size-3 rounded-sm bg-amber-200 dark:bg-amber-900" />{" "}
-              only one ≥ {MIN_PLAYERS}
-            </span>
-            {!canEdit && pastLegend}
-          </div>
-          {renderGrid(false)}
-          {focus ? (
-            <div className="rounded-xl border border-zinc-200 bg-zinc-50 p-4 text-sm dark:border-zinc-800 dark:bg-zinc-950">
-              <p className="mb-2 font-medium">
-                {formatLocal(focus, "full")}
-                <ZoneBadge value={focus} />
-              </p>
-              <div className="grid grid-cols-2 gap-3">
-                <Names title={homeName} names={players[focus]?.home ?? []} />
-                <Names title={awayName} names={players[focus]?.away ?? []} />
-              </div>
+        {showSummary && (
+          <div className="flex min-w-0 flex-col gap-3">
+            <h3 className="font-semibold">Team summary</h3>
+            <div className={legendClass}>
+              <span>
+                Each cell: players from <b>{homeName}</b> · <b>{awayName}</b>
+              </span>
+              <span className="inline-flex items-center gap-1">
+                <i className="size-3 rounded-sm bg-emerald-500" /> both ≥{" "}
+                {MIN_PLAYERS}
+              </span>
+              <span className="inline-flex items-center gap-1">
+                <i className="size-3 rounded-sm bg-amber-200 dark:bg-amber-900" />{" "}
+                only one ≥ {MIN_PLAYERS}
+              </span>
+              {!canEdit && pastLegend}
             </div>
-          ) : (
-            <p className="muted">Select a cell to see who can play.</p>
-          )}
-        </div>
+            {renderGrid(false)}
+            {focus ? (
+              <div className="rounded-xl border border-zinc-200 bg-zinc-50 p-4 text-sm dark:border-zinc-800 dark:bg-zinc-950">
+                <p className="mb-2 font-medium">
+                  {formatLocal(focus, "full")}
+                  <ZoneBadge value={focus} />
+                </p>
+                <div className="grid grid-cols-2 gap-3">
+                  <Names title={homeName} names={players[focus]?.home ?? []} />
+                  <Names title={awayName} names={players[focus]?.away ?? []} />
+                </div>
+              </div>
+            ) : (
+              <p className="muted">Select a cell to see who can play.</p>
+            )}
+          </div>
+        )}
       </div>
     </div>
   );

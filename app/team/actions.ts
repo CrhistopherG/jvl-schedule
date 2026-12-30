@@ -100,3 +100,44 @@ export async function setTeamRole(_prev: string, formData: FormData) {
   revalidatePath("/", "layout");
   return "";
 }
+
+export async function addGuest(_prev: string, formData: FormData) {
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("add_guest", {
+    target_team: String(formData.get("team_id") ?? ""),
+    guest_name: String(formData.get("name") ?? ""),
+  });
+  if (error?.code === "23505") return "That name is already on the list.";
+  if (error?.code === "23514") return "Use a name with 2 to 32 characters.";
+  if (error?.message.includes("too_many_guests")) {
+    return "This team already has 20 players without an account.";
+  }
+  if (error) return "Could not add this player. Try again.";
+
+  revalidatePath("/", "layout");
+  return "";
+}
+
+export async function replaceGuestLink(_prev: string, formData: FormData) {
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("replace_guest_link", {
+    target_guest: String(formData.get("guest_id") ?? ""),
+  });
+  if (error) return "Could not create a new link. Try again.";
+
+  revalidatePath("/", "layout");
+  return "New link ready to copy.";
+}
+
+export async function removeGuest(_prev: string, formData: FormData) {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("guest_players")
+    .delete()
+    .eq("id", String(formData.get("guest_id") ?? ""))
+    .select("id");
+  if (error || !data.length) return "Could not remove this player.";
+
+  revalidatePath("/", "layout");
+  return "";
+}
