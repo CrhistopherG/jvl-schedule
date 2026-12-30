@@ -6,6 +6,7 @@ import TeamLogo from "@/components/TeamLogo";
 import { leaveTeam } from "@/app/team/actions";
 import { createClient } from "@/lib/supabase/server";
 import { getPlayers } from "@/lib/teams";
+import GuestPlayers from "@/components/GuestPlayers";
 
 export default async function TeamPage() {
   const supabase = await createClient();
@@ -62,6 +63,7 @@ export default async function TeamPage() {
         userId={userId}
         canManage={Boolean(canManage)}
       />
+      {canManage && <GuestPlayers teamId={teamId} />}
       <ActionForm
         action={leaveTeam}
         confirm="Are you sure you want to leave the team?"
