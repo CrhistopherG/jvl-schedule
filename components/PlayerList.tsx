@@ -19,9 +19,27 @@ export default function PlayerList({
     isAdmin ||
     players.some((player) => player.id === userId && player.role === "captain");
 
+  const hasViceCaptain = players.some(
+    (player) => player.role === "vice_captain",
+  );
+  const hasCourtCaptain = players.some(
+    (player) => player.role === "court_captain",
+  );
   return (
     <section className="card">
-      <h2 className="section-title">Players ({players.length})</h2>
+      <div className="flex flex-wrap gap-3">
+        <h2 className="section-title">Players ({players.length})</h2>
+        {canAssignRoles && !hasViceCaptain && (
+          <span className="badge bg-red-700 text-white">
+            Missing Vice Captain
+          </span>
+        )}
+        {canAssignRoles && !hasCourtCaptain && (
+          <span className="badge bg-red-700 text-white">
+            Missing Court Captain
+          </span>
+        )}
+      </div>
       {canManage && (
         <p className="mt-1 muted">
           The Vice Captain and Court Captain can also manage the team and agree
