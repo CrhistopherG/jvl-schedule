@@ -51,6 +51,9 @@ export default async function TeamPage() {
         <div className="flex items-center gap-4">
           <TeamLogo name={team?.name ?? ""} path={team?.logo_path} size={64} />
           <h1 className="page-title">{team?.name}</h1>
+          <span className="badge text-white bg-mist-600">
+            {players.length} {players.length === 1 ? "player" : "players"}
+          </span>
         </div>
       </div>
       {canManage && team && (
