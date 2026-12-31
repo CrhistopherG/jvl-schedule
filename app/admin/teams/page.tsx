@@ -46,7 +46,7 @@ export default async function AdminTeamsPage() {
               >
                 <TeamLogo name={team.name} path={team.logo_path} />
                 <span className="min-w-0 wrap-break-word">{team.name}</span>
-                <span className="badge bg-mist-600 text-white">
+                <span className="ml-auto badge shrink-0 bg-mist-600 text-white">
                   {count} {count === 1 ? "player" : "players"}
                 </span>
               </Link>
