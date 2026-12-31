@@ -14,6 +14,10 @@ export default async function AdminTeamsPage() {
     .select("id, name, logo_path")
     .order("name");
 
+  const { data: members } = await supabase
+    .from("team_members")
+    .select("team_id");
+
   return (
     <div className="flex flex-col gap-6">
       <div>
@@ -30,17 +34,25 @@ export default async function AdminTeamsPage() {
       </details>
       {teams?.length === 0 && <p className="muted">No teams created yet.</p>}
       <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {teams?.map((team) => (
-          <li key={team.id} className="min-w-0">
-            <Link
-              href={`/admin/teams/${team.id}`}
-              className="card flex items-center gap-3 font-medium transition hover:border-zinc-400 dark:hover:border-zinc-600"
-            >
-              <TeamLogo name={team.name} path={team.logo_path} />
-              <span className="min-w-0 wrap-break-word">{team.name}</span>
-            </Link>
-          </li>
-        ))}
+        {teams?.map((team) => {
+          const count =
+            members?.filter((member) => member.team_id === team.id).length ?? 0;
+
+          return (
+            <li key={team.id} className="min-w-0">
+              <Link
+                href={`/admin/teams/${team.id}`}
+                className="card flex items-center gap-3 font-medium transition hover:border-zinc-400 dark:hover:border-zinc-600"
+              >
+                <TeamLogo name={team.name} path={team.logo_path} />
+                <span className="min-w-0 wrap-break-word">{team.name}</span>
+                <span className="badge bg-mist-600 text-white">
+                  {count} {count === 1 ? "player" : "players"}
+                </span>
+              </Link>
+            </li>
+          );
+        })}
       </ul>
     </div>
   );
